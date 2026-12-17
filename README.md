@@ -4,6 +4,14 @@ A production-grade, multi-agent automation architecture built in **n8n** that cl
 
 ---
 
+## Book an Architecture Call
+
+Want this multi-agent system customized and deployed into your stack?
+
+* **15-Min Discovery & Architecture Call:** [Book a Time on Cal.com](https://cal.com)
+
+---
+
 ## System Architecture
 
 The system follows an **Orchestrator + Specialized Sub-Agents** pattern separated into modular workflows with active 24/7 health monitoring:
@@ -114,6 +122,24 @@ All endpoints and failure modes were tested via **Hoppscotch** against live n8n 
 
 ---
 
+## Built For
+
+* **E-Commerce Brands, Agencies & Coaches:** If slow lead replies or manual order lookups cost you revenue, this system qualifies inbound prospects and resolves routine tickets 24/7 before a human ever steps in.
+
+---
+
+## Packages
+
+See full pricing + workflow menu → [Book a 15-Min Architecture Call](https://cal.com)
+
+* **Starter ($2.5k):** Front-Door Router + 1 Sub-Agent (Sales *or* Support) + Airtable CRM logging.
+* **Growth ($8k):** Full Multi-Agent Ops Hub (All 5 core workflows + 48h follow-up engine + custom CRM/Slack integrations).
+* **Scale ($15k):** Multi-tenant deployment + Voice/WhatsApp channel routing + dedicated SLA monitoring.
+
+*Deployed and live in 3–21 days.*
+
+---
+
 ## Setup & Deployment
 
 1. **Import Workflows:** Import all five `.json` files into your n8n workspace.
@@ -123,3 +149,5 @@ All endpoints and failure modes were tested via **Hoppscotch** against live n8n 
    * Update the internal HTTP Request URLs (`Call Sales Agent`, `Call Support Agent`) to your n8n instance webhook URLs.
    * Toggle `TEST_MODE = false` inside the three `Test Mode Gate` JavaScript nodes when transitioning from QA to live customer traffic.
 4. **Activate & Publish:** Publish all event-driven and scheduled workflows plus the `Global Error Alert Handler`.
+
+
