@@ -1,6 +1,8 @@
 # Multi-Agent AI Operations Hub (n8n + OpenAI + Airtable)
 
-A production-grade, multi-agent automation architecture built in **n8n** that classifies incoming webhooks by intent (`sales`, `support`, or `general`), enforces input validation and API security guardrails, logs observability traces to **Airtable**, and routes requests to specialized downstream AI agents for lead qualification, automated follow-ups, and order support.
+**Turn slow inbound replies and repetitive support tickets into a 24/7 automated revenue engine—cutting lead response time to under 5 seconds and resolving routine order inquiries without human intervention.**
+
+Built in **n8n**, this production-grade multi-agent architecture classifies incoming webhooks by intent (`sales`, `support`, or `general`), enforces input validation and API security guardrails, logs real-time observability traces to **Airtable**, and routes requests to specialized downstream AI agents for lead qualification, automated follow-ups, and order support.
 
 ---
 
@@ -122,17 +124,17 @@ All endpoints and failure modes were tested via **Hoppscotch** against live n8n 
 
 ## Built For
 
-* **E-Commerce Brands, Agencies & Coaches:** If slow lead replies or manual order lookups cost you revenue, this system qualifies inbound prospects and resolves routine tickets 24/7 before a human ever steps in.
+* **E-Commerce Brands, Agencies & Coaches:** Stop losing high-intent deals to slow replies or burning 15+ hours a week on repetitive order lookups—this system qualifies inbound leads in under 5 seconds and resolves routine customer tickets 24/7 before a human ever steps in.
 
 ---
 
 ## Packages & Async Deployment
 
-* **Starter ($2.5k):** Front-Door Router + 1 Sub-Agent (Sales *or* Support) + Airtable CRM logging.
-* **Growth ($8k):** Full Multi-Agent Ops Hub (All 5 core workflows + 48h follow-up engine + custom CRM/Slack integrations).
-* **Scale ($15k):** Multi-tenant deployment + Voice/WhatsApp channel routing + dedicated SLA monitoring.
+* **Starter ($2.5k) — Automated Speed-to-Lead OR Order Support:** Stop losing hot leads to slow follow-ups (or free your team from repetitive order lookups). Includes 1 specialized AI agent, CRM logging, and security guardrails. *Live in 3–5 days.*
+* **Growth ($8k) — Full Sales & Support AI Operations Hub:** Capture, score, and follow up with every lead automatically while resolving routine customer tickets 24/7. Includes all 5 production workflows, 48h follow-up engine, custom CRM/Slack integrations, and live observability dashboards. *Live in 7–14 days.*
+* **Scale ($15k) — Multi-Channel Enterprise Automation:** Expand automated routing across Web, WhatsApp, and Voice with custom SLAs, multi-workspace deployment, and dedicated uptime monitoring. *Live in 14–21 days.*
 
-*Deployed and live in 3–21 days. No meetings required—email your current CRM/tools and bottleneck to **`Hussieni.aiops@gmail.com`** for a custom Loom audit & scope within 24 hours.*
+*No meetings required—email your current CRM/tools and bottleneck to **`Hussieni.aiops@gmail.com`** for a custom Loom audit & scope within 24 hours.*
 
 ---
 
@@ -140,10 +142,4 @@ All endpoints and failure modes were tested via **Hoppscotch** against live n8n 
 
 1. **Import Workflows:** Import all five `.json` files into your n8n workspace.
 2. **Configure Credentials:** Attach your **OpenAI API**, **Airtable Personal Access Token**, **Gmail OAuth2**, and **Header Auth (`x-api-key`)** credentials in n8n.
-3. **Update Environment Variables / Node IDs:**
-   * Point Airtable nodes to your `Client Leads Tracker` base ID and table IDs.
-   * Update the internal HTTP Request URLs (`Call Sales Agent`, `Call Support Agent`) to your n8n instance webhook URLs.
-   * Toggle `TEST_MODE = false` inside the three `Test Mode Gate` JavaScript nodes when transitioning from QA to live customer traffic.
-4. **Activate & Publish:** Publish all event-driven and scheduled workflows plus the `Global Error Alert Handler`.
-
 
