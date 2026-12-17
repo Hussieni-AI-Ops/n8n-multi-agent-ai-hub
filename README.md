@@ -57,6 +57,9 @@ The system follows an **Orchestrator + Specialized Sub-Agents** pattern separate
 #### 3. AI Customer Support & Order Ops Agent (`v1.2.0`)
 ![AI Customer Support Agent](Screenshot_20261217_184308_com.huawei.browser_edit_2986672929898715.jpg)
 
+#### 4. 24/7 UptimeRobot Health Monitoring (`100%` Uptime / `543ms` Avg)
+![UptimeRobot Health Monitoring](Screenshot_20261217_192305_com.huawei.browser_edit_2989032809691684.jpg)
+
 ---
 
 ## Workflow Inventory
@@ -81,7 +84,7 @@ To move beyond a basic prototype into a reliable production system, the followin
 4. **Off-Topic Fallback Triage (`general` Route):** Non-business or off-topic queries are classified as `general` and routed to a dedicated Switch fallback branch, returning a `200 OK` triage response without polluting CRM tables or support queues.
 5. **Observability & Audit Trail (`Router Logs`):** Every valid classification writes an execution trace (`Execution ID`, `Input Payload`, `Route Decision`, `Confidence`, `Reason`, `Timestamp`) to Airtable in parallel with agent routing.
 6. **Outbound Email Bounce Protection (`Test Mode Gate`):** JavaScript `Code` nodes sit directly before every customer-facing Gmail node, redirecting test runs (`TEST_MODE = true`) and dummy domains (`@example.com`, `@test.com`, `@acmecorp.com`) to a safe internal inbox to protect domain sender reputation.
-7. **24/7 Synthetic Uptime Monitoring (`UptimeRobot`):** External keyword monitoring checks `GET /webhook/health` every 5 minutes, maintaining **100% uptime** (~550ms average response time).
+7. **24/7 Synthetic Uptime Monitoring (`UptimeRobot`):** External keyword monitoring checks `GET /webhook/health` every 5 minutes, maintaining **100% uptime** (~543ms average response time).
 
 ---
 
@@ -120,4 +123,3 @@ All endpoints and failure modes were tested via **Hoppscotch** against live n8n 
    * Update the internal HTTP Request URLs (`Call Sales Agent`, `Call Support Agent`) to your n8n instance webhook URLs.
    * Toggle `TEST_MODE = false` inside the three `Test Mode Gate` JavaScript nodes when transitioning from QA to live customer traffic.
 4. **Activate & Publish:** Publish all event-driven and scheduled workflows plus the `Global Error Alert Handler`.
-
