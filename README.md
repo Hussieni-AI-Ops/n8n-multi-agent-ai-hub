@@ -27,7 +27,7 @@ The system follows an **Orchestrator + Specialized Sub-Agents** pattern separate
 │ 2. AI Lead Pipeline   │ │ 4. AI Customer    │ │ Immediate 200 │
 │    Lego Blocks 1-4    │ │    Support &      │ │ Triage Reply  │
 │    (v1.8.0)           │ │    Order Ops      │ │ (No CRM/LLM   │
-│    • Airtable Dedup   │ │    Agent (v1.1)   │ │  overhead)    │
+│    • Airtable Dedup   │ │    Agent (v1.2)   │ │  overhead)    │
 │    • Lead Scoring AI  │ │    • Order Lookup │ └───────────────┘
 │    • Tier Routing     │ │    • Ticket Log   │
 │    • Test Email Gate  │ │    • Escalation   │
@@ -46,6 +46,17 @@ The system follows an **Orchestrator + Specialized Sub-Agents** pattern separate
 [6. Health Check + UptimeRobot] ──► GET /webhook/health (100% uptime, 5-min checks)
 ```
 
+### Live Production Execution Previews
+
+#### 1. Multi-Agent Front-Door Router (`v1.4.0`)
+![Multi-Agent Front-Door Router](Screenshot_20261217_183952.jpg)
+
+#### 2. AI Lead Qualification & Outreach Pipeline (`v1.8.0`)
+![AI Lead Pipeline](Screenshot_20261217_181940.jpg)
+
+#### 3. AI Customer Support & Order Ops Agent (`v1.2.0`)
+![AI Customer Support Agent](Screenshot_20261217_184308_com.huawei.browser_edit_2986672929898715.jpg)
+
 ---
 
 ## Workflow Inventory
@@ -55,7 +66,7 @@ The system follows an **Orchestrator + Specialized Sub-Agents** pattern separate
 | **`Multi-Agent Front-Door Router (1).json`** | `v1.4.0` | Entry webhook (`POST /webhook/front-door-router`), Header Auth verification, payload validation, LLM intent classification, Airtable observability logging, and sub-agent HTTP orchestration. |
 | **`AI Lead Pipeline - Lego Blocks 1-4 (1).json`** | `v1.8.0` | Sales agent: checks Airtable for duplicate emails, enriches/scores leads via LLM, updates CRM records, triggers hot-lead alerts, and sends personalized outreach protected by a Test Mode email gate. |
 | **`AI Lead Pipeline - 48h Follow-Up (1).json`** | `v1.2.0` | Scheduled follow-up agent: queries uncontacted warm/cold leads after 48 hours and sends automated check-ins through a Test Mode email gate. |
-| **`AI Customer Support & Order Ops Agent.json`** | `v1.1.0` | Support agent: looks up customer order records in Airtable, resolves routine order status questions, logs support tickets, and dispatches escalation alerts. |
+| **`AI Customer Support & Order Ops Agent.json`** | `v1.2.0` | Support agent: looks up customer order records in Airtable, resolves routine order status questions, logs support tickets, and dispatches escalation alerts. |
 | **`Global Error Alert Handler.json`** | `v1.0.0` | Centralized error trigger workflow that captures execution failures across all production workflows and alerts the operator immediately. |
 
 ---
@@ -109,3 +120,4 @@ All endpoints and failure modes were tested via **Hoppscotch** against live n8n 
    * Update the internal HTTP Request URLs (`Call Sales Agent`, `Call Support Agent`) to your n8n instance webhook URLs.
    * Toggle `TEST_MODE = false` inside the three `Test Mode Gate` JavaScript nodes when transitioning from QA to live customer traffic.
 4. **Activate & Publish:** Publish all event-driven and scheduled workflows plus the `Global Error Alert Handler`.
+
