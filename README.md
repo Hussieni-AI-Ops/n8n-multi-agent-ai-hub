@@ -61,10 +61,10 @@ The system follows an **Orchestrator + Specialized Sub-Agents** pattern separate
 ![UptimeRobot Health Monitoring](Screenshot_20261217_192305_com.huawei.browser_edit_2989032809691684.jpg)
 
 #### 5. Real-Time Router Observability Dashboard (Airtable)
-![Router Observability Dashboard](YOUR-ROUTER-DASHBOARD-FILENAME.jpg)
+![Router Observability Dashboard](Screenshot_20261217_204149.jpg)
 
 #### 6. AI Lead Pipeline & CRM Scoring Dashboard (Airtable)
-![AI Lead Pipeline Dashboard](YOUR-LEADS-DASHBOARD-FILENAME.jpg)
+![AI Lead Pipeline Dashboard](Screenshot_20261217_204235_com.huawei.browser_edit_2993417938209649.jpg)
 
 ---
 
@@ -132,7 +132,7 @@ All endpoints and failure modes were tested via **Hoppscotch** against live n8n 
 * **Growth ($8k):** Full Multi-Agent Ops Hub (All 5 core workflows + 48h follow-up engine + custom CRM/Slack integrations).
 * **Scale ($15k):** Multi-tenant deployment + Voice/WhatsApp channel routing + dedicated SLA monitoring.
 
-*Deployed and live in 3–21 days. No meetings required—email your current CRM/tools and bottleneck to **`YOUR-NEW-GMAIL@gmail.com`** for a custom Loom audit & scope within 24 hours.*
+*Deployed and live in 3–21 days. No meetings required—email your current CRM/tools and bottleneck to **`Hussieni.aiops@gmail.com`** for a custom Loom audit & scope within 24 hours.*
 
 ---
 
@@ -145,4 +145,5 @@ All endpoints and failure modes were tested via **Hoppscotch** against live n8n 
    * Update the internal HTTP Request URLs (`Call Sales Agent`, `Call Support Agent`) to your n8n instance webhook URLs.
    * Toggle `TEST_MODE = false` inside the three `Test Mode Gate` JavaScript nodes when transitioning from QA to live customer traffic.
 4. **Activate & Publish:** Publish all event-driven and scheduled workflows plus the `Global Error Alert Handler`.
+
 
