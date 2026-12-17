@@ -128,13 +128,11 @@ All endpoints and failure modes were tested via **Hoppscotch** against live n8n 
 
 ---
 
-## Packages & Async Deployment
+## Deployment Tiers
 
-* **Starter ($2.5k) — Automated Speed-to-Lead OR Order Support:** Stop losing hot leads to slow follow-ups (or free your team from repetitive order lookups). Includes 1 specialized AI agent, CRM logging, and security guardrails. *Live in 3–5 days.*
-* **Growth ($8k) — Full Sales & Support AI Operations Hub:** Capture, score, and follow up with every lead automatically while resolving routine customer tickets 24/7. Includes all 5 production workflows, 48h follow-up engine, custom CRM/Slack integrations, and live observability dashboards. *Live in 7–14 days.*
-* **Scale ($15k) — Multi-Channel Enterprise Automation:** Expand automated routing across Web, WhatsApp, and Voice with custom SLAs, multi-workspace deployment, and dedicated uptime monitoring. *Live in 14–21 days.*
-
-*No meetings required—email your current CRM/tools and bottleneck to **`Hussieni.aiops@gmail.com`** for a custom Loom audit & scope within 24 hours.*
+* **Tier 1 — Single-Agent Quickstart (Sales *or* Support):** Deploy either the AI Lead Qualification pipeline or the Order Support agent connected to your existing CRM/database, complete with security guardrails and error alerts. *Typical delivery: 2–4 days.*
+* **Tier 2 — Full Multi-Agent Operations Hub:** Deploy the complete 5-workflow architecture—Front-Door Intent Router, Sales Lead Scoring + 48h Follow-Up engine, Order Support agent, and real-time observability dashboards. *Typical delivery: 5–10 days.*
+* **Tier 3 — Multi-Channel & Custom Enterprise Integration:** Expand routing across additional channels (WhatsApp, Slack, custom webhooks) with bespoke CRM/ERP integrations and dedicated uptime monitoring. *Typical delivery: 10–21 days.*
 
 ---
 
@@ -142,4 +140,6 @@ All endpoints and failure modes were tested via **Hoppscotch** against live n8n 
 
 1. **Import Workflows:** Import all five `.json` files into your n8n workspace.
 2. **Configure Credentials:** Attach your **OpenAI API**, **Airtable Personal Access Token**, **Gmail OAuth2**, and **Header Auth (`x-api-key`)** credentials in n8n.
+3. **Update Environment Variables / Node IDs:**
+   * Point Airtable nodes to your `Client Leads Tracker` base ID and table IDs.
 
