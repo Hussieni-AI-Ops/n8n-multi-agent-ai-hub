@@ -1,0 +1,593 @@
+{
+  "name": "Multi-Agent Front-Door Router",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classify this incoming request into \"sales\", \"support\", or \"general\".\n\nPayload:\n{{ JSON.stringify($json.body) }}\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a front-door intent router for an AI Operations Hub. Classify every incoming payload into one of three routes:\n- \"sales\": New business leads, pricing/service questions, demo/call booking requests, or submissions containing a company website/lead profile.\n- \"support\": Order status lookups (e.g., ORD-101), shipping issues, bug reports, account help, or existing customer troubleshooting.\n- \"general\": Off-topic questions, general trivia, spam, personal messages, or anything unrelated to business sales or customer/technical support.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        320,
+        -192
+      ],
+      "id": "b8fc3930-83c2-4845-b04e-524f50f07b6d",
+      "name": "Classify Intent",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://khalid-n8n.app.n8n.cloud/webhook/6931efee-54cf-4cf6-ac59-f12d446275b3",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Front-Door Intake Webhook').first().json.body) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        -176
+      ],
+      "id": "e5c46359-3a72-4507-9842-fe95e1a9aeb2",
+      "name": "Call Sales Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Gf21bUMshYN9E5qt",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://khalid-n8n.app.n8n.cloud/webhook/customer-support",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Front-Door Intake Webhook').first().json.body) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        16
+      ],
+      "id": "0b306aba-75a7-4f82-a675-481459ae2927",
+      "name": "Call Support Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Gf21bUMshYN9E5qt",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app1To5EDfTIPjXAD",
+          "mode": "list",
+          "cachedResultName": "Client Leads Tracker",
+          "cachedResultUrl": "https://airtable.com/app1To5EDfTIPjXAD"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvY03WTqmm2tnFQ",
+          "mode": "list",
+          "cachedResultName": "Router Logs",
+          "cachedResultUrl": "https://airtable.com/app1To5EDfTIPjXAD/tblvY03WTqmm2tnFQ"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Execution ID": "={{ $execution.id }}",
+            "Input Payload": "={{ JSON.stringify($('Front-Door Intake Webhook').item.json.body) }}",
+            "Route Decision": "={{ $json.output.route }}",
+            "Confidence": "={{ $json.output.confidence }}",
+            "Reason": "={{ $json.output.reason }}",
+            "Timestamp": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Execution ID",
+              "displayName": "Execution ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Input Payload",
+              "displayName": "Input Payload",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Route Decision",
+              "displayName": "Route Decision",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Confidence",
+              "displayName": "Confidence",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        -192
+      ],
+      "id": "443e3780-199b-4225-bc4b-e7af833aeeb8",
+      "name": "Log Router Trace",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "mvtm6YZDJ5vwZGYv",
+          "name": "Airtable account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "front-door-router",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -128,
+        64
+      ],
+      "id": "4a25e544-1bce-49c4-bdb6-4ba329b553c1",
+      "name": "Front-Door Intake Webhook",
+      "webhookId": "1a22eaeb-837e-46e4-8934-8610bcd11369",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Gf21bUMshYN9E5qt",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        328,
+        40
+      ],
+      "id": "07340765-bedf-42e6-8c80-af0024e461bb",
+      "name": "GPT Intent Classifier",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"route\": \"sales\",\n  \"confidence\": 0.95,\n  \"reason\": \"Inquiry about automation services with company website.\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        456,
+        40
+      ],
+      "id": "4985b6ac-5c3b-4ba1-8d89-4d9b63325672",
+      "name": "Parse Intent JSON"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.route }}\n\n",
+                    "rightValue": "sales",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "9e28b70a-6081-48f0-b891-9a4133fe46c2"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "sales"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "dd44d33a-8483-4367-9f90-9b40d47bd368",
+                    "leftValue": "={{ $json.output.route }}\n\n",
+                    "rightValue": "support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "support"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "325f592e-69a8-4bb0-a6eb-7629d2a9b3a7",
+      "name": "Route by Intent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        -80
+      ],
+      "id": "293ecf8f-35c4-4d55-80c5-52481e5fa9d2",
+      "name": "Return Routed Response"
+    },
+    {
+      "parameters": {
+        "path": "health",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -128,
+        432
+      ],
+      "id": "a66e794e-b8a4-42b6-8cb0-f724932e1141",
+      "name": "Health Check Webhook",
+      "webhookId": "09c4ef47-2e7a-4022-8511-8842e4d1dcb5"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"ok\",\n  \"service\": \"multi-agent-front-door-router\",\n  \"timestamp\": \"{{ $now.toISO() }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        96,
+        432
+      ],
+      "id": "c1900366-50ff-48d6-bdf5-e308ab2560aa",
+      "name": "Return Health Status"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "6a07463d-bdea-4133-937d-34b038a018b0",
+              "leftValue": "={{ ($json.body?.message ?? $json.message ?? '').toString().trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        96,
+        64
+      ],
+      "id": "a1bdaf31-ad8c-4940-bea7-d6478d0bbc1e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"message\": \"Invalid payload: 'message' field is required and cannot be empty.\"\n}\n",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        384,
+        208
+      ],
+      "id": "a03d8d4c-a615-45fb-a1a4-42b2beef258e",
+      "name": "Return 400 Bad Request"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"ignored\",\n  \"route\": \"general\",\n  \"message\": \"Your message did not match a sales or technical support inquiry and was logged without creating a lead or ticket.\"\n}\n",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        208
+      ],
+      "id": "64404456-6bf2-4fcf-b80d-c261333d19b0",
+      "name": "Return General Triage Response"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Classify Intent": {
+      "main": [
+        [
+          {
+            "node": "Log Router Trace",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Route by Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Sales Agent": {
+      "main": [
+        [
+          {
+            "node": "Return Routed Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Support Agent": {
+      "main": [
+        [
+          {
+            "node": "Return Routed Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Router Trace": {
+      "main": [
+        []
+      ]
+    },
+    "Front-Door Intake Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT Intent Classifier": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classify Intent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Intent JSON": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Classify Intent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Intent": {
+      "main": [
+        [
+          {
+            "node": "Call Sales Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call Support Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return General Triage Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Health Check Webhook": {
+      "main": [
+        [
+          {
+            "node": "Return Health Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Classify Intent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return 400 Bad Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "z8D4a1d1Bvp9itM5",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "00a37d5a-f556-40e8-9f7d-e6a8d629b0f2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "17e60f7a95fc295263b96785a14dd3fa2db2b0c5fd8b37118eba672e9ff40b09"
+  },
+  "nodeGroups": [],
+  "id": "t5FkMdn1ztUeuU9u",
+  "tags": []
+}
