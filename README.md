@@ -4,14 +4,6 @@ A production-grade, multi-agent automation architecture built in **n8n** that cl
 
 ---
 
-## Book an Architecture Call
-
-Want this multi-agent system customized and deployed into your stack?
-
-* **15-Min Discovery & Architecture Call:** [Book a Time on Cal.com](https://cal.com)
-
----
-
 ## System Architecture
 
 The system follows an **Orchestrator + Specialized Sub-Agents** pattern separated into modular workflows with active 24/7 health monitoring:
@@ -67,6 +59,12 @@ The system follows an **Orchestrator + Specialized Sub-Agents** pattern separate
 
 #### 4. 24/7 UptimeRobot Health Monitoring (`100%` Uptime / `543ms` Avg)
 ![UptimeRobot Health Monitoring](Screenshot_20261217_192305_com.huawei.browser_edit_2989032809691684.jpg)
+
+#### 5. Real-Time Router Observability Dashboard (Airtable)
+![Router Observability Dashboard](YOUR-ROUTER-DASHBOARD-FILENAME.jpg)
+
+#### 6. AI Lead Pipeline & CRM Scoring Dashboard (Airtable)
+![AI Lead Pipeline Dashboard](YOUR-LEADS-DASHBOARD-FILENAME.jpg)
 
 ---
 
@@ -128,15 +126,13 @@ All endpoints and failure modes were tested via **Hoppscotch** against live n8n 
 
 ---
 
-## Packages
-
-See full pricing + workflow menu → [Book a 15-Min Architecture Call](https://cal.com)
+## Packages & Async Deployment
 
 * **Starter ($2.5k):** Front-Door Router + 1 Sub-Agent (Sales *or* Support) + Airtable CRM logging.
 * **Growth ($8k):** Full Multi-Agent Ops Hub (All 5 core workflows + 48h follow-up engine + custom CRM/Slack integrations).
 * **Scale ($15k):** Multi-tenant deployment + Voice/WhatsApp channel routing + dedicated SLA monitoring.
 
-*Deployed and live in 3–21 days.*
+*Deployed and live in 3–21 days. No meetings required—email your current CRM/tools and bottleneck to **`YOUR-NEW-GMAIL@gmail.com`** for a custom Loom audit & scope within 24 hours.*
 
 ---
 
@@ -149,5 +145,4 @@ See full pricing + workflow menu → [Book a 15-Min Architecture Call](https://c
    * Update the internal HTTP Request URLs (`Call Sales Agent`, `Call Support Agent`) to your n8n instance webhook URLs.
    * Toggle `TEST_MODE = false` inside the three `Test Mode Gate` JavaScript nodes when transitioning from QA to live customer traffic.
 4. **Activate & Publish:** Publish all event-driven and scheduled workflows plus the `Global Error Alert Handler`.
-
 
