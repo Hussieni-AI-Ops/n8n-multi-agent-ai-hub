@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Agent AI Operations Hub — Live Demo Console</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --panel-inner: #0f172a;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --sales: #10b981;
+      --support: #f59e0b;
+      --rag: #8b5cf6;
+      --general: #6b7280;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 28px 16px; line-height: 1.5; }
+    .container { max-width: 860px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+    .header h1 { margin: 0 0 6px; font-size: 1.55rem; letter-spacing: -0.01em; }
+    .header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .repo-link {
+      background: #1e293b; color: #e2e8f0; text-decoration: none; border: 1px solid #334155;
+      padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+    }
+    .repo-link:hover { background: #334155; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .mode-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: var(--panel-inner); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 14px;
+    }
+    .mode-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .mode-sim { background: rgba(139,92,246,0.18); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.4); }
+    .mode-live { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .grid-3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 720px) { .grid-3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    input, textarea {
+      width: 100%; background: var(--panel-inner); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .preset-btn {
+      background: #1e293b; color: var(--text); border: 1px solid #334155; border-radius: 8px;
+      padding: 8px 13px; font-size: 0.83rem; font-weight: 500; cursor: pointer; transition: 0.15s;
+    }
+    .preset-btn:hover { background: #334155; border-color: #475569; }
+    .send-btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 8px;
+      padding: 11px 20px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 12px;
+    }
+    .send-btn:hover { background: var(--accent-hover); }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .route-sales { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .route-support { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+    .route-rag { background: rgba(139,92,246,0.18); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.4); }
+    .route-general { background: rgba(107,114,128,0.25); color: #d1d5db; border: 1px solid rgba(107,114,128,0.4); }
+    .meta-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .reply-box { background: var(--panel-inner); border: 1px solid var(--border); border-radius: 8px; padding: 15px; line-height: 1.6; white-space: pre-wrap; font-size: 0.94rem; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; }
+    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; color: #93c5fd; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Multi-Agent AI Operations Hub</h1>
+        <p>4-Way Intent Router Console • Sales Qualification • Email-Verified Support • PDF RAG Knowledge</p>
+      </div>
+      <a class="repo-link" href="https://github.com" target="_blank" rel="noopener">View GitHub Architecture →</a>
+    </div>
+
+    <div class="panel">
+      <div class="mode-bar">
+        <div>
+          <span id="modePill" class="mode-pill mode-sim">● INTERACTIVE PREVIEW MODE</span>
+          <span id="modeHint" style="color:var(--muted); font-size:0.82rem; margin-left:8px;">Add your x-api-key to switch to live n8n Cloud execution.</span>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label for="webhookUrl">Front-Door Router Webhook (POST)</label>
+          <input id="webhookUrl" type="url" value="https://khalid-n8n.app.n8n.cloud/webhook/front-door-router" />
+        </div>
+        <div>
+          <label for="apiKey">x-api-key Header (Optional for Preview)</label>
+          <input id="apiKey" type="password" placeholder="Paste x-api-key for live mode" oninput="updateModeBadge()" />
+        </div>
+        <div>
+          <label for="customerEmail">Customer Email (Context)</label>
+          <input id="customerEmail" type="email" value="sarah.connor@example.com" placeholder="customer@company.com" />
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <label>One-Click Test Scenarios</label>
+      <div class="presets">
+        <button class="preset-btn" onclick="loadPreset('sales')">1. Sales Lead Inquiry</button>
+        <button class="preset-btn" onclick="loadPreset('support')">2. Order Support (ORD-101)</button>
+        <button class="preset-btn" onclick="loadPreset('rag')">3. Policy / SOP (RAG)</button>
+        <button class="preset-btn" onclick="loadPreset('general')">4. Off-Topic Triage</button>
+      </div>
+
+      <label for="messageInput">Inbound Customer / Lead Message</label>
+      <textarea id="messageInput" rows="3" placeholder="Type an inbound lead inquiry, order number, or company policy question..."></textarea>
+      <button id="sendBtn" class="send-btn" onclick="sendRequest()">Route Message →</button>
+    </div>
+
+    <div id="resultPanel" class="panel" style="display:none;">
+      <div class="meta-row">
+        <div>
+          <span id="routeBadge" class="badge route-general">ROUTED</span>
+          <span id="latencyText" style="color:var(--muted); font-size:0.82rem; margin-left:8px;"></span>
+        </div>
+        <span id="statusText" style="font-size:0.82rem; color:#34d399; font-weight:600;"></span>
+      </div>
+      <div id="replyBox" class="reply-box"></div>
+      <details>
+        <summary>Inspect Raw JSON Payload & Trace</summary>
+        <pre id="rawJson"></pre>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      sales: {
+        email: "sarah@apexlogistics.io",
+        message: "Hi, I'm Sarah Jenkins from Apex Logistics. We have a 45-person ops team and want pricing for automating inbound lead triage and CRM updates."
+      },
+      support: {
+        email: "sarah.connor@example.com",
+        message: "Can you check the delivery status of order ORD-101? My customer hasn't received a tracking update yet."
+      },
+      rag: {
+        email: "ops@company.com",
+        message: "What is our company refund and SLA escalation policy according to the operations handbook?"
+      },
+      general: {
+        email: "guest@example.com",
+        message: "What is the weather like in Tokyo right now?"
+      }
+    };
+
+    const urlInput = document.getElementById("webhookUrl");
+    const keyInput = document.getElementById("apiKey");
+    const emailInput = document.getElementById("customerEmail");
+
+    if (localStorage.getItem("hub_webhook_url")) urlInput.value = localStorage.getItem("hub_webhook_url");
+    if (localStorage.getItem("hub_api_key")) keyInput.value = localStorage.getItem("hub_api_key");
+    if (localStorage.getItem("hub_customer_email")) emailInput.value = localStorage.getItem("hub_customer_email");
+
+    function updateModeBadge() {
+      const hasKey = keyInput.value.trim().length > 0;
+      const pill = document.getElementById("modePill");
+      const hint = document.getElementById("modeHint");
+      if (hasKey) {
+        pill.className = "mode-pill mode-live";
+        pill.textContent = "● LIVE N8N CLOUD EXECUTION";
+        hint.textContent = "Requests are routed live to your production n8n webhooks.";
+      } else {
+        pill.className = "mode-pill mode-sim";
+        pill.textContent = "● INTERACTIVE PREVIEW MODE";
+        hint.textContent = "No API key entered—running realistic simulated responses (add x-api-key for live mode).";
+      }
+    }
+    updateModeBadge();
+
+    function loadPreset(type) {
+      document.getElementById("messageInput").value = PRESETS[type].message;
+      emailInput.value = PRESETS[type].email;
+    }
+
+    function detectRoute(data, rawStr) {
+      const text = (JSON.stringify(data) + " " + rawStr).toLowerCase();
+      if (data.route) return data.route.toLowerCase();
+      if (data.intent) return data.intent.toLowerCase();
+      if (text.includes("knowledge") || text.includes("rag") || text.includes("handbook") || text.includes("sla")) return "knowledge_base";
