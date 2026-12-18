@@ -14,22 +14,17 @@
       --muted: #9ca3af;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
-      --sales: #10b981;
-      --support: #f59e0b;
-      --rag: #8b5cf6;
-      --general: #6b7280;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 28px 16px; line-height: 1.5; }
     .container { max-width: 860px; margin: 0 auto; }
     .header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
-    .header h1 { margin: 0 0 6px; font-size: 1.55rem; letter-spacing: -0.01em; }
+    .header h1 { margin: 0 0 6px; font-size: 1.55rem; }
     .header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
     .repo-link {
       background: #1e293b; color: #e2e8f0; text-decoration: none; border: 1px solid #334155;
       padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
     }
-    .repo-link:hover { background: #334155; }
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
     .mode-bar {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
@@ -53,14 +48,13 @@
     .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .preset-btn {
       background: #1e293b; color: var(--text); border: 1px solid #334155; border-radius: 8px;
-      padding: 8px 13px; font-size: 0.83rem; font-weight: 500; cursor: pointer; transition: 0.15s;
+      padding: 9px 14px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
     }
-    .preset-btn:hover { background: #334155; border-color: #475569; }
+    .preset-btn:hover { background: #334155; }
     .send-btn {
       background: var(--accent); color: #fff; border: none; border-radius: 8px;
       padding: 11px 20px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 12px;
     }
-    .send-btn:hover { background: var(--accent-hover); }
     .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .badge {
       display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
@@ -91,38 +85,38 @@
       <div class="mode-bar">
         <div>
           <span id="modePill" class="mode-pill mode-sim">● INTERACTIVE PREVIEW MODE</span>
-          <span id="modeHint" style="color:var(--muted); font-size:0.82rem; margin-left:8px;">Add your x-api-key to switch to live n8n Cloud execution.</span>
+          <span id="modeHint" style="color:var(--muted); font-size:0.82rem; margin-left:8px;">No API key required—tap any preset below to test instantly.</span>
         </div>
       </div>
 
       <div class="grid-3">
         <div>
           <label for="webhookUrl">Front-Door Router Webhook (POST)</label>
-          <input id="webhookUrl" type="url" value="https://khalid-n8n.app.n8n.cloud/webhook/front-door-router" />
+          <input id="webhookUrl" type="url" value="https://n8n.cloud" />
         </div>
         <div>
-          <label for="apiKey">x-api-key Header (Optional for Preview)</label>
-          <input id="apiKey" type="password" placeholder="Paste x-api-key for live mode" oninput="updateModeBadge()" />
+          <label for="apiKey">x-api-key Header (Optional)</label>
+          <input id="apiKey" type="password" placeholder="Leave blank for Preview Mode" />
         </div>
         <div>
           <label for="customerEmail">Customer Email (Context)</label>
-          <input id="customerEmail" type="email" value="sarah.connor@example.com" placeholder="customer@company.com" />
+          <input id="customerEmail" type="email" value="sarah.connor@example.com" />
         </div>
       </div>
     </div>
 
     <div class="panel">
-      <label>One-Click Test Scenarios</label>
+      <label>One-Click Test Scenarios (Tap Any Button to Run)</label>
       <div class="presets">
-        <button class="preset-btn" onclick="loadPreset('sales')">1. Sales Lead Inquiry</button>
-        <button class="preset-btn" onclick="loadPreset('support')">2. Order Support (ORD-101)</button>
-        <button class="preset-btn" onclick="loadPreset('rag')">3. Policy / SOP (RAG)</button>
-        <button class="preset-btn" onclick="loadPreset('general')">4. Off-Topic Triage</button>
+        <button type="button" class="preset-btn" data-preset="sales">1. Sales Lead Inquiry</button>
+        <button type="button" class="preset-btn" data-preset="support">2. Order Support (ORD-101)</button>
+        <button type="button" class="preset-btn" data-preset="rag">3. Policy / SOP (RAG)</button>
+        <button type="button" class="preset-btn" data-preset="general">4. Off-Topic Triage</button>
       </div>
 
       <label for="messageInput">Inbound Customer / Lead Message</label>
       <textarea id="messageInput" rows="3" placeholder="Type an inbound lead inquiry, order number, or company policy question..."></textarea>
-      <button id="sendBtn" class="send-btn" onclick="sendRequest()">Route Message →</button>
+      <button type="button" id="sendBtn" class="send-btn">Route Message →</button>
     </div>
 
     <div id="resultPanel" class="panel" style="display:none;">
@@ -142,56 +136,59 @@
   </div>
 
   <script>
-    const PRESETS = {
-      sales: {
-        email: "sarah@apexlogistics.io",
-        message: "Hi, I'm Sarah Jenkins from Apex Logistics. We have a 45-person ops team and want pricing for automating inbound lead triage and CRM updates."
-      },
-      support: {
-        email: "sarah.connor@example.com",
-        message: "Can you check the delivery status of order ORD-101? My customer hasn't received a tracking update yet."
-      },
-      rag: {
-        email: "ops@company.com",
-        message: "What is our company refund and SLA escalation policy according to the operations handbook?"
-      },
-      general: {
-        email: "guest@example.com",
-        message: "What is the weather like in Tokyo right now?"
+    document.addEventListener("DOMContentLoaded", function () {
+      const PRESETS = {
+        sales: {
+          email: "sarah@apexlogistics.io",
+          message: "Hi, I'm Sarah Jenkins from Apex Logistics. We have a 45-person ops team and want pricing for automating inbound lead triage and CRM updates."
+        },
+        support: {
+          email: "sarah.connor@example.com",
+          message: "Can you check the delivery status of order ORD-101? My customer hasn't received a tracking update yet."
+        },
+        rag: {
+          email: "ops@company.com",
+          message: "What is our company refund and SLA escalation policy according to the operations handbook?"
+        },
+        general: {
+          email: "guest@example.com",
+          message: "What is the weather like in Tokyo right now?"
+        }
+      };
+
+      const urlInput = document.getElementById("webhookUrl");
+      const keyInput = document.getElementById("apiKey");
+      const emailInput = document.getElementById("customerEmail");
+      const messageInput = document.getElementById("messageInput");
+      const sendBtn = document.getElementById("sendBtn");
+
+      if (localStorage.getItem("hub_webhook_url")) urlInput.value = localStorage.getItem("hub_webhook_url");
+      if (localStorage.getItem("hub_api_key")) keyInput.value = localStorage.getItem("hub_api_key");
+      if (localStorage.getItem("hub_customer_email")) emailInput.value = localStorage.getItem("hub_customer_email");
+
+      function updateModeBadge() {
+        const hasKey = keyInput.value.trim().length > 0;
+        const pill = document.getElementById("modePill");
+        const hint = document.getElementById("modeHint");
+        if (hasKey) {
+          pill.className = "mode-pill mode-live";
+          pill.textContent = "● LIVE N8N CLOUD EXECUTION";
+          hint.textContent = "Requests are routed live to your production n8n webhooks.";
+        } else {
+          pill.className = "mode-pill mode-sim";
+          pill.textContent = "● INTERACTIVE PREVIEW MODE";
+          hint.textContent = "No API key required—tap any preset below to test instantly.";
+        }
       }
-    };
 
-    const urlInput = document.getElementById("webhookUrl");
-    const keyInput = document.getElementById("apiKey");
-    const emailInput = document.getElementById("customerEmail");
+      keyInput.addEventListener("input", updateModeBadge);
+      updateModeBadge();
 
-    if (localStorage.getItem("hub_webhook_url")) urlInput.value = localStorage.getItem("hub_webhook_url");
-    if (localStorage.getItem("hub_api_key")) keyInput.value = localStorage.getItem("hub_api_key");
-    if (localStorage.getItem("hub_customer_email")) emailInput.value = localStorage.getItem("hub_customer_email");
+      function detectRoute(data, rawStr) {
+        const text = (JSON.stringify(data) + " " + rawStr).toLowerCase();
+        if (data.route) return data.route.toLowerCase();
+        if (data.intent) return data.intent.toLowerCase();
+        if (text.includes("knowledge") || text.includes("rag") || text.includes("handbook") || text.includes("sla")) return "knowledge_base";
+        if (text.includes("ord-") || text.includes("ticket") || text.includes("order") || text.includes("support")) return "support";
 
-    function updateModeBadge() {
-      const hasKey = keyInput.value.trim().length > 0;
-      const pill = document.getElementById("modePill");
-      const hint = document.getElementById("modeHint");
-      if (hasKey) {
-        pill.className = "mode-pill mode-live";
-        pill.textContent = "● LIVE N8N CLOUD EXECUTION";
-        hint.textContent = "Requests are routed live to your production n8n webhooks.";
-      } else {
-        pill.className = "mode-pill mode-sim";
-        pill.textContent = "● INTERACTIVE PREVIEW MODE";
-        hint.textContent = "No API key entered—running realistic simulated responses (add x-api-key for live mode).";
-      }
-    }
-    updateModeBadge();
-
-    function loadPreset(type) {
-      document.getElementById("messageInput").value = PRESETS[type].message;
-      emailInput.value = PRESETS[type].email;
-    }
-
-    function detectRoute(data, rawStr) {
-      const text = (JSON.stringify(data) + " " + rawStr).toLowerCase();
-      if (data.route) return data.route.toLowerCase();
-      if (data.intent) return data.intent.toLowerCase();
-      if (text.includes("knowledge") || text.includes("rag") || text.includes("handbook") || text.includes("sla")) return "knowledge_base";
+   
