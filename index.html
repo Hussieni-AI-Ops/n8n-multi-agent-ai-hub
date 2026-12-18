@@ -92,7 +92,7 @@
       <div class="grid-3">
         <div>
           <label for="webhookUrl">Front-Door Router Webhook (POST)</label>
-          <input id="webhookUrl" type="url" value="https://n8n.cloud" />
+          <input id="webhookUrl" type="url" value="https://khalid-n8n.app.n8n.cloud/webhook/front-door-router" />
         </div>
         <div>
           <label for="apiKey">x-api-key Header (Optional)</label>
@@ -108,15 +108,15 @@
     <div class="panel">
       <label>One-Click Test Scenarios (Tap Any Button to Run)</label>
       <div class="presets">
-        <button type="button" class="preset-btn" data-preset="sales">1. Sales Lead Inquiry</button>
-        <button type="button" class="preset-btn" data-preset="support">2. Order Support (ORD-101)</button>
-        <button type="button" class="preset-btn" data-preset="rag">3. Policy / SOP (RAG)</button>
-        <button type="button" class="preset-btn" data-preset="general">4. Off-Topic Triage</button>
+        <button type="button" class="preset-btn" onclick="runPreset('sales')">1. Sales Lead Inquiry</button>
+        <button type="button" class="preset-btn" onclick="runPreset('support')">2. Order Support (ORD-101)</button>
+        <button type="button" class="preset-btn" onclick="runPreset('rag')">3. Policy / SOP (RAG)</button>
+        <button type="button" class="preset-btn" onclick="runPreset('general')">4. Off-Topic Triage</button>
       </div>
 
       <label for="messageInput">Inbound Customer / Lead Message</label>
       <textarea id="messageInput" rows="3" placeholder="Type an inbound lead inquiry, order number, or company policy question..."></textarea>
-      <button type="button" id="sendBtn" class="send-btn">Route Message →</button>
+      <button type="button" id="sendBtn" class="send-btn" onclick="sendRequest()">Route Message →</button>
     </div>
 
     <div id="resultPanel" class="panel" style="display:none;">
@@ -136,59 +136,63 @@
   </div>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const PRESETS = {
-        sales: {
-          email: "sarah@apexlogistics.io",
-          message: "Hi, I'm Sarah Jenkins from Apex Logistics. We have a 45-person ops team and want pricing for automating inbound lead triage and CRM updates."
-        },
-        support: {
-          email: "sarah.connor@example.com",
-          message: "Can you check the delivery status of order ORD-101? My customer hasn't received a tracking update yet."
-        },
-        rag: {
-          email: "ops@company.com",
-          message: "What is our company refund and SLA escalation policy according to the operations handbook?"
-        },
-        general: {
-          email: "guest@example.com",
-          message: "What is the weather like in Tokyo right now?"
-        }
-      };
-
-      const urlInput = document.getElementById("webhookUrl");
-      const keyInput = document.getElementById("apiKey");
-      const emailInput = document.getElementById("customerEmail");
-      const messageInput = document.getElementById("messageInput");
-      const sendBtn = document.getElementById("sendBtn");
-
-      if (localStorage.getItem("hub_webhook_url")) urlInput.value = localStorage.getItem("hub_webhook_url");
-      if (localStorage.getItem("hub_api_key")) keyInput.value = localStorage.getItem("hub_api_key");
-      if (localStorage.getItem("hub_customer_email")) emailInput.value = localStorage.getItem("hub_customer_email");
-
-      function updateModeBadge() {
-        const hasKey = keyInput.value.trim().length > 0;
-        const pill = document.getElementById("modePill");
-        const hint = document.getElementById("modeHint");
-        if (hasKey) {
-          pill.className = "mode-pill mode-live";
-          pill.textContent = "● LIVE N8N CLOUD EXECUTION";
-          hint.textContent = "Requests are routed live to your production n8n webhooks.";
-        } else {
-          pill.className = "mode-pill mode-sim";
-          pill.textContent = "● INTERACTIVE PREVIEW MODE";
-          hint.textContent = "No API key required—tap any preset below to test instantly.";
-        }
+    var PRESETS = {
+      sales: {
+        email: "sarah@apexlogistics.io",
+        message: "Hi, I'm Sarah Jenkins from Apex Logistics. We have a 45-person ops team and want pricing for automating inbound lead triage and CRM updates."
+      },
+      support: {
+        email: "sarah.connor@example.com",
+        message: "Can you check the delivery status of order ORD-101? My customer hasn't received a tracking update yet."
+      },
+      rag: {
+        email: "ops@company.com",
+        message: "What is our company refund and SLA escalation policy according to the operations handbook?"
+      },
+      general: {
+        email: "guest@example.com",
+        message: "What is the weather like in Tokyo right now?"
       }
+    };
 
-      keyInput.addEventListener("input", updateModeBadge);
-      updateModeBadge();
+    var urlInput = document.getElementById("webhookUrl");
+    var keyInput = document.getElementById("apiKey");
+    var emailInput = document.getElementById("customerEmail");
+    var messageInput = document.getElementById("messageInput");
+    var sendBtn = document.getElementById("sendBtn");
 
-      function detectRoute(data, rawStr) {
-        const text = (JSON.stringify(data) + " " + rawStr).toLowerCase();
-        if (data.route) return data.route.toLowerCase();
-        if (data.intent) return data.intent.toLowerCase();
-        if (text.includes("knowledge") || text.includes("rag") || text.includes("handbook") || text.includes("sla")) return "knowledge_base";
-        if (text.includes("ord-") || text.includes("ticket") || text.includes("order") || text.includes("support")) return "support";
+    function updateModeBadge() {
+      var hasKey = keyInput.value.trim().length > 0;
+      var pill = document.getElementById("modePill");
+      var hint = document.getElementById("modeHint");
+      if (hasKey) {
+        pill.className = "mode-pill mode-live";
+        pill.textContent = "● LIVE N8N CLOUD EXECUTION";
+        hint.textContent = "Requests are routed live to your production n8n webhooks.";
+      } else {
+        pill.className = "mode-pill mode-sim";
+        pill.textContent = "● INTERACTIVE PREVIEW MODE";
+        hint.textContent = "No API key required—tap any preset below to test instantly.";
+      }
+    }
 
-   
+    keyInput.addEventListener("input", updateModeBadge);
+    updateModeBadge();
+
+    function runPreset(key) {
+      if (PRESETS[key]) {
+        messageInput.value = PRESETS[key].message;
+        emailInput.value = PRESETS[key].email;
+        sendRequest();
+      }
+    }
+
+    function detectRoute(data, rawStr) {
+      var text = (JSON.stringify(data) + " " + rawStr).toLowerCase();
+      if (data.route) return data.route.toLowerCase();
+      if (data.intent) return data.intent.toLowerCase();
+      if (text.indexOf("knowledge") !== -1 || text.indexOf("rag") !== -1 || text.indexOf("handbook") !== -1 || text.indexOf("sla") !== -1) return "knowledge_base";
+      if (text.indexOf("ord-") !== -1 || text.indexOf("ticket") !== -1 || text.indexOf("order") !== -1 || text.indexOf("support") !== -1) return "support";
+      if (text.indexOf("score") !== -1 || text.indexOf("lead") !== -1 || text.indexOf("tier") !== -1 || text.indexOf("sales") !== -1 || text.indexOf("duplicate") !== -1) return "sales";
+
+
