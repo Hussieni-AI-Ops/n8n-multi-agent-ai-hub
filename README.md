@@ -1,21 +1,8 @@
-# Multi-Agent AI Operations Hub (n8n + OpenAI + Airtable)
+# Multi-Agent AI Operations Hub (n8n + OpenAI + Airtable + RAG)
 
-> **Live Interactive Demo Console:** [Launch 4-Way Intent Router Demo](https://github.io) — **Instant Preview Mode enabled (no API key required)** to test `sales`, `support`, `knowledge_base`, and `general` routing immediately, or enter your `x-api-key` for live webhook execution.
+A production-hardened, multi-agent AI operations system built in **n8n** that classifies incoming customer inquiries at a unified webhook front door and routes them to specialized autonomous agents for **Speed-to-Lead Sales Qualification**, **Customer Support & Order Operations**, and **SOP / Document Knowledge Retrieval (RAG)**—complete with automated regression testing, Airtable observability, and global error alerting.
 
-![Multi-Agent AI Operations Hub Live Demo Console](01-demo-console-preview.jpg)
-
-Turn slow inbound replies, repetitive support tickets, and internal SOP lookups into a 24/7 automated revenue and operations engine—cutting lead response time to under 5 seconds and resolving routine inquiries without human intervention.
-
-Built in **n8n**, this production-grade multi-agent architecture classifies incoming webhooks by intent (`sales`, `support`, `knowledge_base`, or `general`), enforces input validation and API security guardrails, logs real-time observability traces to **Airtable**, and routes requests to specialized downstream AI agents for lead qualification, automated follow-ups, order support, and document-grounded RAG retrieval.
-
----
-
-## Live Demo Console Modes
-
-The interactive web console hosted on GitHub Pages supports two modes out of the box:
-
-* **Preview Mode (Default — No API Key Required):** Visitors and prospects can click any of the four one-click test scenarios (`1. Sales Lead Inquiry`, `2. Order Support (ORD-101)`, `3. Policy / SOP (RAG)`, `4. Off-Topic Triage`) or enter custom prompts to inspect realistic `HTTP 200` routing payloads, classification tags, and response structures with zero setup.
-* **Live Webhook Mode (`x-api-key` Authenticated):** Entering a valid `x-api-key` switches the console from simulated preview to live production execution against the n8n Front-Door Router webhook, writing live records to Airtable and triggering real OpenAI agent runs.
+🔗 **Live Interactive Demo Console:** [https://hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub/](https://hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub/) *(Supports instant no-API-key Preview Mode and Live Webhook Mode)*
 
 ---
 
@@ -23,82 +10,124 @@ The interactive web console hosted on GitHub Pages supports two modes out of the
 
 ```mermaid
 flowchart TD
-    A[Inbound Webhook / Web Console] --> B{Header Auth & Input Guardrails}
-    B -- Invalid Key / Empty Payload --> C[401 / 400 Error Response]
-    B -- Valid Request --> D[Front-Door Intent Classifier]
-    D --> E[Log Router Trace to Airtable]
-    D --> F{Route by Intent}
-    F -- sales --> G[Sales Lead Qualification & 48h Follow-Up Pipeline]
-    F -- support --> H[Customer Support & Order Ops Agent]
-    F -- knowledge_base --> I[AI Knowledge-Base RAG Agent]
-    F -- general --> J[General Triage & Safe Fallback Responder]
-    G & H & I & J --> K[Return Standardized JSON Response]
-    G & H & I & J -. On Failure .-> L[Global Error Alert Handler]
+    Client["Web Console / API Client<br/>POST /webhook/front-door-router"] -->|Header Auth: x-api-key| Router["Multi-Agent Front-Door Router<br/>(Intent Classification & Guardrails)"]
+    
+    Router -->|intent: sales| Sales["AI Lead Pipeline (Blocks 1–4)<br/>Qualification, Scoring & CRM Sync"]
+    Router -->|intent: support| Support["AI Customer Support & Order Ops Agent<br/>Order Lookup, Policy & Human Escalation"]
+    Router -->|intent: knowledge_base| RAG["AI Knowledge-Base RAG Agent<br/>Vector Search over Company PDFs"]
+    
+    Sales --> Airtable[("Airtable Operations Hub<br/>Leads, Traces & Eval Logs")]
+    Support --> Airtable
+    RAG --> Airtable
+    Router --> Airtable
+    
+    Sales -->|48h No-Reply| FollowUp["AI Lead Pipeline - 48h Follow-Up<br/>Automated Re-Engagement"]
+    Router -.->|Any Workflow Failure| ErrorAlert["Global Error Alert Handler<br/>Automated Incident Notification"]
+    Eval["Eval & Regression Test Runner (v1.0)<br/>6/6 Automated Benchmark Suite"] -->|Sequential Webhook Tests| Router
 ```
+
+---
+
+## Built For
+
+* **B2B & E-Commerce Operations Teams:** Eliminate slow lead response times and repetitive order-status tickets with 24/7 autonomous routing.
+* **Agencies & Service Businesses:** Give staff and clients instant, grounded answers from internal SOPs, onboarding guides, and policy PDFs without hallucinations.
+* **AI Engineering & RevOps Leaders:** Deploy modular, observable workflows with built-in authentication, retry policies, and automated regression testing before every release.
+
+---
+
+## Live Interactive Console & Execution Proof
+
+### 1. Interactive Web Demo Console
+Test routing logic and agent responses directly in the browser using one-click presets (`Sales`, `Support`, `RAG`, `General`) in **Preview Mode** or against the live **n8n Cloud Webhook**.
+
+![Interactive Web Demo Console](01-demo-console-preview.jpg)
+
+### 2. Multi-Agent Front-Door Router (`v1.6.1`)
+Validates `x-api-key` authentication, classifies user intent with structured outputs, logs routing traces to Airtable, and dispatches requests to downstream specialist agents.
+
+![Front-Door Router Execution](02-front-door-router-rag-execution.jpg)
+
+### 3. AI Knowledge-Base RAG Agent (`v1.1.0`)
+Ingests company PDFs via a dedicated form pipeline into a vector store (`text-embedding-3-small`) and enforces mandatory retrieval before answering policy or SOP queries (~9.89s avg latency).
+
+![RAG Knowledge Agent Execution](03-rag-knowledge-agent-execution.jpg)
+
+### 4. API Security & Routing Verification
+Verified against unauthorized requests (`403 Forbidden` without valid `x-api-key`) and validated end-to-end intent routing across all branches (`200 OK`).
+
+![API Security and Routing Tests](04-api-security-and-routing-tests.jpg)
+
+### 5. AI Customer Support & Order Ops Agent (`v1.2.0`)
+Extracts customer email and order context, checks live order records, applies support policies, and triggers explicit human escalation when requested (~13.25s avg latency).
+
+![Customer Support Agent Execution](05-customer-support-agent-execution.jpg)
+
+### 6. AI Lead Pipeline — Qualification & CRM Sync (`v1.0`)
+Captures inbound leads, enriches and scores buyer intent, logs structured records in Airtable, and triggers a 48-hour automated follow-up sequence (~21.08s avg latency).
+
+![Sales Lead Pipeline Execution](06-sales-lead-pipeline-execution.jpg)
+
+---
+
+## Automated Evaluation & Regression Suite (`v1.4.0`)
+
+Every prompt or routing update is validated using [`Eval & Regression Test Runner (v1.0).json`](Eval%20%26%20Regression%20Test%20Runner%20(v1.0).json), which executes **6 end-to-end benchmark test cases (`TC-01` through `TC-06`)** sequentially against the live `/webhook/front-door-router` endpoint and writes pass/fail assertions back to Airtable.
+
+* **Test Coverage (`6/6 Passing`):**
+  * `TC-01` & `TC-02`: Sales Lead Qualification & High-Intent Routing
+  * `TC-03` & `TC-04`: Customer Support Order Lookup & Implicit Support Route Inference
+  * `TC-05`: Knowledge-Base RAG Document Retrieval & Grounding
+  * `TC-06`: General Inquiry Fallback & Response Formatting
+
+### n8n Evaluation Runner Execution (`6/6 Passed`)
+![Evaluation Regression Runner](07-eval-regression-runner.jpg)
+
+### Airtable Evaluation Trace & Pass/Fail Results
+![Airtable Evaluation Results](08-airtable-eval-results.jpg)
 
 ---
 
 ## Workflow Inventory
 
-| Workflow File | Purpose | Core Integrations |
+| Workflow File | Role | Key Capabilities |
 | :--- | :--- | :--- |
-| `Multi-Agent Front-Door Router (4).json` | Primary entry point (`POST /webhook/front-door-router`); validates payloads, classifies intent into 4 routes, logs traces, and dispatches sub-agent calls. | n8n Webhooks, OpenAI, Airtable, Header Auth |
-| `AI Lead Pipeline - Lego Blocks 1-4 (1).json` | Scores inbound leads (`0–100`), assigns tiers (`Hot`, `Warm`, `Cold`), logs prospects to Airtable, and triggers instant outreach. | OpenAI, Airtable, Gmail / Alerts |
-| `AI Lead Pipeline - 48h Follow-Up (1).json` | Scheduled follow-up engine that checks uncontacted qualified leads after 48 hours and dispatches automated nurture messages. | n8n Schedule, Airtable, OpenAI |
-| `AI Customer Support & Order Ops Agent.json` | Extracts customer email and order IDs (`ORD-XXX`), queries live order records, and drafts accurate status replies. | OpenAI, Airtable, Header Auth |
-| `AI Knowledge-Base RAG Agent.json` | Dual-pipeline RAG system: ingests company PDFs via Form Trigger into a vector store and answers policy/SOP questions strictly grounded in uploaded docs. | n8n Form Trigger, OpenAI Embeddings, Vector Store |
-| `Global Error Alert Handler.json` | Centralized error workflow capturing node failures, execution IDs, and stack traces for real-time operational alerting. | n8n Error Trigger, Email / Messaging Alerts |
+| [`Multi-Agent Front-Door Router (4).json`](Multi-Agent%20Front-Door%20Router%20(4).json) | **Orchestrator** | `x-api-key` Header Auth, LLM intent classification, Airtable trace logging, downstream HTTP sub-agent dispatch |
+| [`AI Lead Pipeline - Lego Blocks 1-4 (1).json`](AI%20Lead%20Pipeline%20-%20Lego%20Blocks%201-4%20(1).json) | **Sales Agent** | Lead intake, AI qualification & scoring, CRM record creation |
+| [`AI Lead Pipeline - 48h Follow-Up (1).json`](AI%20Lead%20Pipeline%20-%2048h%20Follow-Up%20(1).json) | **Nurture Agent** | Scheduled 48-hour check on unresponded leads and automated follow-up drafting |
+| [`AI Customer Support & Order Ops Agent.json`](AI%20Customer%20Support%20%26%20Order%20Ops%20Agent.json) | **Support Agent** | Customer email extraction, order status lookup, policy resolution, human escalation rules |
+| [`AI Knowledge-Base RAG Agent.json`](AI%20Knowledge-Base%20RAG%20Agent.json) | **RAG Agent** | PDF ingestion pipeline + vector-grounded Q&A agent |
+| [`Eval & Regression Test Runner (v1.0).json`](Eval%20%26%20Regression%20Test%20Runner%20(v1.0).json) | **QA & Eval Runner** | Sequential 6-case regression test suite with automated Airtable pass/fail reporting |
+| [`Global Error Alert Handler.json`](Global%20Error%20Alert%20Handler.json) | **Observability** | Centralized error trigger capturing execution IDs, failing node details, and instant alerts |
 
 ---
 
-## Production Guardrails & Observability
+## Production Guardrails & Reliability
 
-* **Zero-Trust Webhook Security:** All production endpoints enforce `Header Auth` (`x-api-key`) validation, rejecting unauthorized calls with `403 Forbidden`.
-* **Input & Schema Validation:** Malformed or empty message bodies are intercepted before LLM execution (`400 Bad Request`), preventing wasted token spend.
-* **Grounded RAG Enforcement:** The Knowledge-Base RAG Agent mandates vector store retrieval prior to answering, eliminating hallucinations on company policies and SOPs.
-* **End-to-End Audit Trail:** Every routed request logs timestamp, raw input, classified intent, confidence/tier metadata, and downstream agent response in **Airtable**.
-* **Automated Fault Monitoring:** Paired with **Global Error Alert Handler** and external uptime checks to detect webhook downtime or execution errors immediately.
-
----
-
-## High-Demand Client Use Cases
-
-* **Speed-to-Lead Sales & Follow-Up:** Qualifies inbound inquiries in under 5 seconds, prioritizes high-intent buyers, and automates 48-hour follow-up sequences.
-* **E-Commerce & SaaS Order Support:** Resolves routine `"Where is my order?"` and account status tickets automatically using live database lookups.
-* **Internal SOP & Policy Assistant (RAG):** Lets teams and customers query PDF manuals, return policies, and onboarding docs with instant, source-grounded answers.
+* **Zero-Trust Webhook Security:** Every entry and internal sub-workflow webhook requires `Header Auth` (`x-api-key`), blocking unauthenticated requests with `403 Forbidden`.
+* **Resilient HTTP & LLM Calls:** Configured with `45,000ms` timeouts and automatic **Retry On Fail** (`3` attempts, `2,000ms` backoff) across sub-agent calls and OpenAI nodes.
+* **24/7 Health Monitoring:** Continuous external uptime monitoring (`GET /webhook/health`) via UptimeRobot maintaining **100% availability**.
+* **Centralized Error Catching:** Connected to `Global Error Alert Handler.json` so any runtime exception immediately logs context and alerts the operator.
+* **Sanitized Public Exports:** All repository `.json` blueprints are stripped of API keys, credentials, and private tenant secrets for safe one-click import into n8n.
 
 ---
 
 ## Tech Stack
 
-* **Orchestration & Agents:** n8n Cloud (Webhooks, AI Agent Nodes, Switch Routing, Sub-Workflows, Error Triggers)
-* **LLMs & Embeddings:** OpenAI (`gpt-4o-mini` / `gpt-4o`, `text-embedding-3-small`)
-* **Database & CRM:** Airtable (Router Traces, Client Leads, Orders)
-* **Frontend Demo Console:** HTML5, CSS3, Vanilla JavaScript (GitHub Pages)
-* **Testing & QA:** Hoppscotch API Test Suite
+* **Orchestration & Agents:** n8n Cloud
+* **LLMs & Embeddings:** OpenAI (`GPT-4o` / `GPT-4o-mini`, `text-embedding-3-small`)
+* **Database & Eval Logging:** Airtable
+* **Frontend Demo Console:** HTML5 / JavaScript hosted on GitHub Pages
+* **Monitoring & API Testing:** UptimeRobot, Hoppscotch
 
 ---
 
-## Execution & Observability Verification
+## Quick Start (Import into n8n)
 
-### 1. Front-Door 4-Way Intent Router (with RAG Routing)
-![Front-Door 4-Way Intent Router Execution](02-front-door-router-rag-execution.jpg)
-
-### 2. AI Knowledge-Base RAG Agent
-![AI Knowledge-Base RAG Agent Execution](03-rag-knowledge-agent-execution.jpg)
-
-### 3. API Security & Routing Verification Suite
-![API Security and Routing Tests](04-api-security-and-routing-tests.jpg)
-
-### 4. Customer Support & Order Ops Agent
-![Customer Support and Order Ops Agent Execution](05-customer-support-agent-execution.jpg)
-
-### 5. Sales Lead Qualification & Alert Pipeline
-![Sales Lead Qualification Pipeline Execution](06-sales-lead-pipeline-execution.jpg)
-
-### 6. Real-Time Router Observability Dashboard (Airtable)
-![Real-Time Router Observability Dashboard](Screenshot_20261217_204149.jpg)
-
-### 7. AI Lead Pipeline & CRM Scoring Dashboard (Airtable)
-![AI Lead Pipeline and CRM Scoring Dashboard](Screenshot_20261217_204235_com.huawei.browser_edit_2993417938209649.jpg)
-
+1. Download the `.json` workflow files from this repository.
+2. In your n8n workspace, create a new workflow and select **Import from File...** for each blueprint.
+3. Configure your credentials in n8n:
+   * **OpenAI API** (for chat models and embeddings)
+   * **Airtable Personal Access Token / OAuth2** (pointing to your Leads, Traces, and Eval tables)
+   * **Header Auth** (`Name: x-api-key`, `Value: <your-secret-key>`)
+4. Update the internal HTTP Request URLs in `Multi-Agent Front-Door Router` and `Eval & Regression Test Runner` to match your n8n instance's production webhook URLs, then toggle all workflows to **Active**.
