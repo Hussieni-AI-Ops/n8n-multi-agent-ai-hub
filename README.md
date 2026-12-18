@@ -1,5 +1,7 @@
 # Multi-Agent AI Operations Hub (n8n + OpenAI + Airtable)
 
+> **Live Interactive Demo Console:** [Launch 4-Way Intent Router Demo](https://jsfiddle.net) *(Connect with your `x-api-key` to test `sales`, `support`, `knowledge_base`, and `general` routing live)*
+
 **Turn slow inbound replies, repetitive support tickets, and internal SOP lookups into a 24/7 automated revenue and operations engine—cutting lead response time to under 5 seconds and resolving routine inquiries without human intervention.**
 
 Built in **n8n**, this production-grade multi-agent architecture classifies incoming webhooks by intent (`sales`, `support`, `knowledge_base`, or `general`), enforces input validation and API security guardrails, logs real-time observability traces to **Airtable**, and routes requests to specialized downstream AI agents for lead qualification, automated follow-ups, order support, and document-grounded RAG retrieval.
@@ -11,11 +13,11 @@ Built in **n8n**, this production-grade multi-agent architecture classifies inco
 The system follows an **Orchestrator + Specialized Sub-Agents** pattern separated into modular workflows with active 24/7 health monitoring:
 
 ```text
-[Client / Web Form / API]
-           │  (POST + x-api-key Header Auth)
+[Client / Web Demo Console / API]
+           │  (POST + x-api-key Header Auth + CORS *)
            ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ 1. Multi-Agent Front-Door Router (v1.5.0)                               │
+│ 1. Multi-Agent Front-Door Router (v1.5.2)                               │
 │    • Header Auth Gate (403 on missing/invalid key)                      │
 │    • Empty-Message Guardrail (400 on blank payload)                     │
 │    • LLM Intent Classifier ("sales" | "support" | "knowledge_base" | "general")
@@ -30,12 +32,12 @@ The system follows an **Orchestrator + Specialized Sub-Agents** pattern separate
 │ Pipeline     │   │ Support &     │   │ Base RAG Agent   │  │ 200 Triage  │
 │ Lego 1-4     │   │ Order Ops     │   │ (v1.0.2)         │  │ Reply (No   │
 │ (v1.8.0)     │   │ Agent (v1.2)  │   │ • PDF Form Ingest│  │ CRM/LLM     │
-│ • Airtable   │   │ • Order Lookup│   │ • Vector Store   │  │ overhead)   │
-│   Dedup      │   │ • Ticket Log  │   │ • Mandatory RAG  │  └─────────────┘
-│ • Lead Score │   │ • Escalation  │   │   Retrieval      │
-│ • Tier Route │   └───────────────┘   └──────────────────┘
-│ • Email Gate │
-└──────┬───────┘
+│ • Airtable   │   │ • Email/Session│  │ • Vector Store   │  │ overhead)   │
+│   Dedup      │   │   Extraction  │   │ • Mandatory RAG  │  └─────────────┘
+│ • Lead Score │   │ • Order Lookup│   │   Retrieval      │
+│ • Tier Route │   │ • Ticket Log  │   └──────────────────┘
+│ • Email Gate │   │ • Escalation  │
+└──────┬───────┘   └───────────────┘
        │ 48h scheduled check
        ▼
 ┌──────────────┐
@@ -51,7 +53,7 @@ The system follows an **Orchestrator + Specialized Sub-Agents** pattern separate
 
 ### Live Production Execution Previews
 
-#### 1. Multi-Agent Front-Door Router (`v1.5.0` — 4-Way Intent Routing)
+#### 1. Multi-Agent Front-Door Router (`v1.5.2` — 4-Way Intent Routing)
 ![Multi-Agent Front-Door Router](Screenshot_20261218_005348_com.huawei.browser_edit_3007725704918714.jpg)
 
 #### 2. AI Lead Qualification & Outreach Pipeline (`v1.8.0`)
@@ -78,10 +80,10 @@ The system follows an **Orchestrator + Specialized Sub-Agents** pattern separate
 
 | Workflow File | Version | Role & Core Responsibilities |
 | :--- | :--- | :--- |
-| **`Multi-Agent Front-Door Router (3).json`** | `v1.5.0` | Entry webhook (`POST /webhook/front-door-router`), Header Auth verification, payload validation, 4-way LLM intent classification, Airtable observability logging, and sub-agent HTTP orchestration. |
+| **`Multi-Agent Front-Door Router (4).json`** | `v1.5.2` | Entry webhook (`POST /webhook/front-door-router`), CORS `*` enabled, Header Auth verification, payload validation, 4-way LLM intent classification, email extraction/fallback for Support, Airtable observability logging, and sub-agent HTTP orchestration. |
 | **`AI Lead Pipeline - Lego Blocks 1-4 (1).json`** | `v1.8.0` | Sales agent: checks Airtable for duplicate emails, enriches/scores leads via LLM, updates CRM records, triggers hot-lead alerts, and sends personalized outreach protected by a Test Mode email gate. |
 | **`AI Lead Pipeline - 48h Follow-Up (1).json`** | `v1.2.0` | Scheduled follow-up agent: queries uncontacted warm/cold leads after 48 hours and sends automated check-ins through a Test Mode email gate. |
-| **`AI Customer Support & Order Ops Agent.json`** | `v1.2.0` | Support agent: looks up customer order records in Airtable, resolves routine order status questions, logs support tickets, and dispatches escalation alerts. |
+| **`AI Customer Support & Order Ops Agent.json`** | `v1.2.0` | Support agent: verifies customer email against Airtable order records, resolves routine order status questions, logs support tickets, and dispatches escalation alerts. |
 | **`AI Knowledge-Base RAG Agent.json`** | `v1.0.2` | Knowledge agent: dual-pipeline RAG system with a PDF Form Trigger ingestion pipeline (`text-embedding-3-small` -> Simple Vector Store) and a Header-Auth query webhook enforcing mandatory vector retrieval. |
 | **`Global Error Alert Handler.json`** | `v1.0.0` | Centralized error trigger workflow that captures execution failures across all production workflows and alerts the operator immediately. |
 
@@ -91,44 +93,29 @@ The system follows an **Orchestrator + Specialized Sub-Agents** pattern separate
 
 To move beyond a basic prototype into a reliable production system, the following guardrails were engineered and verified:
 
-1. **Perimeter Security (`Header Auth`):** Every public and internal webhook enforces `x-api-key` authentication, rejecting unauthorized requests with `403 Forbidden` before executing downstream nodes.
+1. **Perimeter Security (`Header Auth` & `CORS *`):** Every public and internal webhook enforces `x-api-key` authentication (rejecting unauthorized requests with `403 Forbidden`) while allowing browser-based demo clients via `Allowed Origins (CORS): *`.
 2. **Pre-LLM Input Validation (`400 Bad Request`):** `If` guardrails trim incoming `message` and `query` strings immediately after webhook ingestion on both the Front-Door Router and RAG Knowledge Agent, blocking empty or whitespace-only payloads before spending LLM tokens.
-3. **Mandatory Vector Retrieval Grounding (`RAG Agent`):** The Knowledge-Base RAG Agent enforces a system-level tool-use rule requiring vector store retrieval on every query, grounding policy, pricing, and SOP answers strictly in uploaded PDF documents.
-4. **Database Idempotency (Airtable Deduplication):** Before running AI qualification or creating CRM entries, the Sales agent queries `Client Leads` by email and short-circuits duplicate submissions with a clean `200 OK` duplicate response.
-5. **Off-Topic Fallback Triage (`general` Route):** Non-business or off-topic queries are classified as `general` and routed to a dedicated Switch fallback branch, returning a `200 OK` triage response without polluting CRM tables or support queues.
-6. **Observability & Audit Trail (`Router Logs`):** Every valid classification writes an execution trace (`Execution ID`, `Input Payload`, `Route Decision`, `Confidence`, `Reason`, `Timestamp`) to Airtable in parallel with agent routing.
-7. **Outbound Email Bounce Protection (`Test Mode Gate`):** JavaScript `Code` nodes sit directly before every customer-facing Gmail node, redirecting test runs (`TEST_MODE = true`) and dummy domains (`@example.com`, `@test.com`, `@acmecorp.com`) to a safe internal inbox to protect domain sender reputation.
-8. **24/7 Synthetic Uptime Monitoring (`UptimeRobot`):** External keyword monitoring checks `GET /webhook/health` every 5 minutes, maintaining **100% uptime** (~543ms average response time).
+3. **Parameter Normalization & Email Verification (`Support Agent`):** `Call Support Agent` automatically extracts customer email addresses from natural-language messages (or supplies a fallback session email), while the Support Agent verifies email ownership before disclosing order details.
+4. **Mandatory Vector Retrieval Grounding (`RAG Agent`):** The Knowledge-Base RAG Agent enforces a system-level tool-use rule requiring vector store retrieval on every query, preventing hallucinations when documents are absent or out of scope.
+5. **Database Idempotency (Airtable Deduplication):** Before running AI qualification or creating CRM entries, the Sales agent queries `Client Leads` by email and short-circuits duplicate submissions with a clean `200 OK` duplicate response.
+6. **Off-Topic Fallback Triage (`general` Route):** Non-business or off-topic queries are classified as `general` and routed to a dedicated Switch fallback branch, returning a `200 OK` triage response without polluting CRM tables or support queues.
+7. **Observability & Audit Trail (`Router Logs`):** Every valid classification writes an execution trace (`Execution ID`, `Input Payload`, `Route Decision`, `Confidence`, `Reason`, `Timestamp`) to Airtable in parallel with agent routing.
+8. **Outbound Email Bounce Protection (`Test Mode Gate`):** JavaScript `Code` nodes sit directly before every customer-facing Gmail node, redirecting test runs (`TEST_MODE = true`) and dummy domains (`@example.com`, `@test.com`, `@acmecorp.com`) to a safe internal inbox to protect domain sender reputation.
+9. **24/7 Synthetic Uptime Monitoring (`UptimeRobot`):** External keyword monitoring checks `GET /webhook/health` every 5 minutes, maintaining **100% uptime** (~543ms average response time).
 
 ---
 
 ## End-to-End Verification & Edge-Case Test Suite
 
-All endpoints and failure modes were tested via **Hoppscotch** against live n8n Cloud webhooks:
+All endpoints and failure modes were tested via **Hoppscotch** and the **Live Web Demo Console** against live n8n Cloud webhooks:
 
 | Test Case | Scenario / Input | HTTP Status | Verified Outcome |
 | :--- | :--- | :--- | :--- |
 | **Test #1: Sales Routing** | Valid B2B inquiry with company details | `200 OK` | Classified as `sales`, logged in `Router Logs`, scored lead in Airtable, returned JSON summary + score. |
-| **Test #2: Support Routing** | Order status inquiry (`ORD-101`) | `200 OK` | Classified as `support`, queried Airtable order records, returned support resolution. |
-| **Test #3: RAG Knowledge Routing** | Company policy / SOP question (`knowledge_base`) | `200 OK` | Classified as `knowledge_base`, routed to RAG Agent, retrieved embedded PDF chunks, returned grounded answer. |
+| **Test #2: Support Routing** | Order status inquiry (`ORD-101`) | `200 OK` | Classified as `support`, extracted/checked email, queried Airtable order records, verified ownership before sharing tracking. |
+| **Test #3: RAG Knowledge Routing** | Company policy / SOP question (`knowledge_base`) | `200 OK` | Classified as `knowledge_base`, routed to RAG Agent, queried vector store, enforced anti-hallucination guardrail. |
 | **Test #4: Observability** | Inspect Airtable `Router Logs` post-run | Verified | Recorded `Execution ID`, raw payload, `Route Decision`, `Confidence`, and ISO timestamp. |
 | **Test #5: Idempotency** | Duplicate lead email submission | `200 OK` | Caught existing Airtable record and returned `duplicate` status without creating a second row or burning LLM tokens. |
 | **Test #6: Empty Payload** | Whitespace-only `"message": " "` | `400 Bad Request` | Blocked at input validation `If` node before hitting `Classify Intent` or RAG retrieval. |
 | **Test #7: Unauthorized** | Missing or invalid `x-api-key` header | `403 Forbidden` | Rejected at webhook Header Auth gate with zero workflow executions consumed. |
-| **Test #8: Fallback Triage** | Off-topic trivia (`"What time is it in Tokyo?"`) | `200 OK` | Classified as `general`, deflected via Switch fallback branch (`status: "ignored"`) without touching CRM/Support. |
-
----
-
-## Tech Stack
-
-* **Orchestration & Webhooks:** n8n Cloud
-* **AI / LLM Classification, Scoring & RAG:** OpenAI (`gpt-4o-mini`, `text-embedding-3-small`, Structured Output Parsers)
-* **Vector Storage & Document Ingestion:** n8n Simple Vector Store + PDF Form Trigger Pipeline
-* **Database, CRM & Observability:** Airtable (`Client Leads`, `Orders`, `Support Tickets`, `Router Logs`)
-* **Email & Notifications:** Gmail API + JavaScript `Code` Bounce-Protection Gates
-* **Monitoring & API Testing:** UptimeRobot + Hoppscotch
-
----
-
-## Built For
 
