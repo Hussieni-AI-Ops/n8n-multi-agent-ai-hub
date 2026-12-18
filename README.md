@@ -52,7 +52,7 @@ The system follows an **Orchestrator + Specialized Sub-Agents** pattern separate
 ### Live Production Execution Previews
 
 #### 1. Multi-Agent Front-Door Router (`v1.5.0` — 4-Way Intent Routing)
-![Multi-Agent Front-Door Router](Screenshot_20261218_004905_com.huawei.browser_edit_REPLACE_WITH_EXACT_FILENAME.jpg)
+![Multi-Agent Front-Door Router](Screenshot_20261218_005348_com.huawei.browser_edit_3007725704918714.jpg)
 
 #### 2. AI Lead Qualification & Outreach Pipeline (`v1.8.0`)
 ![AI Lead Pipeline](Screenshot_20261217_181940.jpg)
@@ -61,7 +61,7 @@ The system follows an **Orchestrator + Specialized Sub-Agents** pattern separate
 ![AI Customer Support Agent](Screenshot_20261217_184308_com.huawei.browser_edit_2986672929898715.jpg)
 
 #### 4. AI Knowledge-Base RAG Agent (`v1.0.2` — PDF Ingestion & Vector Retrieval)
-![AI Knowledge-Base RAG Agent](Screenshot_20261218_005348_com.huawei.browser_edit_REPLACE_WITH_EXACT_FILENAME.jpg)
+![AI Knowledge-Base RAG Agent](Screenshot_20261218_004905_com.huawei.browser_edit_3007467897150745.jpg)
 
 #### 5. 24/7 UptimeRobot Health Monitoring (`100%` Uptime / `543ms` Avg)
 ![UptimeRobot Health Monitoring](Screenshot_20261217_192305_com.huawei.browser_edit_2989032809691684.jpg)
