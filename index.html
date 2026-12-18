@@ -5,67 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Multi-Agent AI Operations Hub — Live Demo Console</title>
   <style>
-    :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --panel-inner: #0f172a;
-      --border: #1f2937;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-    }
+    :root { --bg: #0b1120; --card: #111827; --inner: #0f172a; --border: #1f2937; --text: #f3f4f6; --muted: #9ca3af; --accent: #3b82f6; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 28px 16px; line-height: 1.5; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px; line-height: 1.5; }
     .container { max-width: 860px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
-    .header h1 { margin: 0 0 6px; font-size: 1.55rem; }
-    .header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-    .repo-link {
-      background: #1e293b; color: #e2e8f0; text-decoration: none; border: 1px solid #334155;
-      padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
-    }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-    .mode-bar {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-      background: var(--panel-inner); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; margin-bottom: 14px;
-    }
-    .mode-pill {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700;
-      padding: 4px 10px; border-radius: 999px;
-    }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .repo-link { background: #1e293b; color: #e2e8f0; text-decoration: none; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .mode-bar { background: var(--inner); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+    .mode-pill { display: inline-block; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
     .mode-sim { background: rgba(139,92,246,0.18); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.4); }
     .mode-live { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
     .grid-3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
     @media (max-width: 720px) { .grid-3 { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
-    input, textarea {
-      width: 100%; background: var(--panel-inner); border: 1px solid var(--border); color: var(--text);
-      border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; outline: none;
-    }
-    input:focus, textarea:focus { border-color: var(--accent); }
-    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .preset-btn {
-      background: #1e293b; color: var(--text); border: 1px solid #334155; border-radius: 8px;
-      padding: 9px 14px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
-    }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
+    input, textarea { width: 100%; background: var(--inner); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; outline: none; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .preset-btn { background: #1e293b; color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 9px 14px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
     .preset-btn:hover { background: #334155; }
-    .send-btn {
-      background: var(--accent); color: #fff; border: none; border-radius: 8px;
-      padding: 11px 20px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 12px;
-    }
-    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
-      font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
-    }
+    .send-btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 11px 20px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 12px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; }
     .route-sales { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
     .route-support { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
     .route-rag { background: rgba(139,92,246,0.18); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.4); }
     .route-general { background: rgba(107,114,128,0.25); color: #d1d5db; border: 1px solid rgba(107,114,128,0.4); }
-    .meta-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .reply-box { background: var(--panel-inner); border: 1px solid var(--border); border-radius: 8px; padding: 15px; line-height: 1.6; white-space: pre-wrap; font-size: 0.94rem; }
+    .meta-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .reply-box { background: var(--inner); border: 1px solid var(--border); border-radius: 8px; padding: 14px; line-height: 1.6; white-space: pre-wrap; font-size: 0.94rem; }
     details { margin-top: 12px; }
     summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; }
     pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; color: #93c5fd; margin-top: 8px; }
@@ -78,17 +45,14 @@
         <h1>Multi-Agent AI Operations Hub</h1>
         <p>4-Way Intent Router Console • Sales Qualification • Email-Verified Support • PDF RAG Knowledge</p>
       </div>
-      <a class="repo-link" href="https://github.com" target="_blank" rel="noopener">View GitHub Architecture →</a>
+      <a class="repo-link" href="https://github.com" target="_blank">View GitHub Architecture →</a>
     </div>
 
     <div class="panel">
       <div class="mode-bar">
-        <div>
-          <span id="modePill" class="mode-pill mode-sim">● INTERACTIVE PREVIEW MODE</span>
-          <span id="modeHint" style="color:var(--muted); font-size:0.82rem; margin-left:8px;">No API key required—tap any preset below to test instantly.</span>
-        </div>
+        <span id="modePill" class="mode-pill mode-sim">● INTERACTIVE PREVIEW MODE</span>
+        <span id="modeHint" style="color:var(--muted); font-size:0.82rem; margin-left:8px;">No API key required—tap any preset below to test instantly.</span>
       </div>
-
       <div class="grid-3">
         <div>
           <label for="webhookUrl">Front-Door Router Webhook (POST)</label>
@@ -96,7 +60,7 @@
         </div>
         <div>
           <label for="apiKey">x-api-key Header (Optional)</label>
-          <input id="apiKey" type="password" placeholder="Leave blank for Preview Mode" />
+          <input id="apiKey" type="password" placeholder="Leave blank for Preview Mode" oninput="updateModeBadge()" />
         </div>
         <div>
           <label for="customerEmail">Customer Email (Context)</label>
@@ -113,7 +77,6 @@
         <button type="button" class="preset-btn" onclick="runPreset('rag')">3. Policy / SOP (RAG)</button>
         <button type="button" class="preset-btn" onclick="runPreset('general')">4. Off-Topic Triage</button>
       </div>
-
       <label for="messageInput">Inbound Customer / Lead Message</label>
       <textarea id="messageInput" rows="3" placeholder="Type an inbound lead inquiry, order number, or company policy question..."></textarea>
       <button type="button" id="sendBtn" class="send-btn" onclick="sendRequest()">Route Message →</button>
@@ -137,62 +100,44 @@
 
   <script>
     var PRESETS = {
-      sales: {
-        email: "sarah@apexlogistics.io",
-        message: "Hi, I'm Sarah Jenkins from Apex Logistics. We have a 45-person ops team and want pricing for automating inbound lead triage and CRM updates."
-      },
-      support: {
-        email: "sarah.connor@example.com",
-        message: "Can you check the delivery status of order ORD-101? My customer hasn't received a tracking update yet."
-      },
-      rag: {
-        email: "ops@company.com",
-        message: "What is our company refund and SLA escalation policy according to the operations handbook?"
-      },
-      general: {
-        email: "guest@example.com",
-        message: "What is the weather like in Tokyo right now?"
-      }
+      sales: { email: "sarah@apexlogistics.io", message: "Hi, I'm Sarah Jenkins from Apex Logistics. We have a 45-person ops team and want pricing for automating inbound lead triage and CRM updates." },
+      support: { email: "sarah.connor@example.com", message: "Can you check the delivery status of order ORD-101? My customer hasn't received a tracking update yet." },
+      rag: { email: "ops@company.com", message: "What is our company refund and SLA escalation policy according to the operations handbook?" },
+      general: { email: "guest@example.com", message: "What is the weather like in Tokyo right now?" }
     };
 
-    var urlInput = document.getElementById("webhookUrl");
-    var keyInput = document.getElementById("apiKey");
-    var emailInput = document.getElementById("customerEmail");
-    var messageInput = document.getElementById("messageInput");
-    var sendBtn = document.getElementById("sendBtn");
-
     function updateModeBadge() {
-      var hasKey = keyInput.value.trim().length > 0;
+      var hasKey = document.getElementById("apiKey").value.trim().length > 0;
       var pill = document.getElementById("modePill");
       var hint = document.getElementById("modeHint");
-      if (hasKey) {
-        pill.className = "mode-pill mode-live";
-        pill.textContent = "● LIVE N8N CLOUD EXECUTION";
-        hint.textContent = "Requests are routed live to your production n8n webhooks.";
-      } else {
-        pill.className = "mode-pill mode-sim";
-        pill.textContent = "● INTERACTIVE PREVIEW MODE";
-        hint.textContent = "No API key required—tap any preset below to test instantly.";
-      }
+      pill.className = hasKey ? "mode-pill mode-live" : "mode-pill mode-sim";
+      pill.textContent = hasKey ? "● LIVE N8N CLOUD EXECUTION" : "● INTERACTIVE PREVIEW MODE";
+      hint.textContent = hasKey ? "Requests are routed live to your production n8n webhooks." : "No API key required—tap any preset below to test instantly.";
     }
-
-    keyInput.addEventListener("input", updateModeBadge);
-    updateModeBadge();
 
     function runPreset(key) {
-      if (PRESETS[key]) {
-        messageInput.value = PRESETS[key].message;
-        emailInput.value = PRESETS[key].email;
-        sendRequest();
-      }
+      document.getElementById("messageInput").value = PRESETS[key].message;
+      document.getElementById("customerEmail").value = PRESETS[key].email;
+      sendRequest();
     }
 
-    function detectRoute(data, rawStr) {
-      var text = (JSON.stringify(data) + " " + rawStr).toLowerCase();
-      if (data.route) return data.route.toLowerCase();
-      if (data.intent) return data.intent.toLowerCase();
-      if (text.indexOf("knowledge") !== -1 || text.indexOf("rag") !== -1 || text.indexOf("handbook") !== -1 || text.indexOf("sla") !== -1) return "knowledge_base";
-      if (text.indexOf("ord-") !== -1 || text.indexOf("ticket") !== -1 || text.indexOf("order") !== -1 || text.indexOf("support") !== -1) return "support";
-      if (text.indexOf("score") !== -1 || text.indexOf("lead") !== -1 || text.indexOf("tier") !== -1 || text.indexOf("sales") !== -1 || text.indexOf("duplicate") !== -1) return "sales";
+    function getSimulated(msg, email) {
+      var m = msg.toLowerCase();
+      if (m.indexOf("pricing") !== -1 || m.indexOf("lead") !== -1 || m.indexOf("apex") !== -1) {
+        return { route: "sales", status: "qualified", lead_score: 92, tier: "Hot", reply: "Lead Qualified (Score: 92/100 — Hot Tier)\n• Contact: " + email + "\n• Action: Logged in Airtable Client Leads, triggered priority alert, and queued 48h follow-up." };
+      }
+      if (m.indexOf("ord-") !== -1 || m.indexOf("order") !== -1 || m.indexOf("tracking") !== -1) {
+        return { route: "support", status: "verified", order_id: "ORD-101", reply: "Order Verified for " + email + ":\n• Order ID: ORD-101\n• Status: In Transit — Estimated delivery tomorrow by 5:00 PM.\n• Trace logged in Airtable Support Tickets." };
+      }
+      if (m.indexOf("policy") !== -1 || m.indexOf("refund") !== -1 || m.indexOf("sla") !== -1 || m.indexOf("handbook") !== -1) {
+        return { route: "knowledge_base", status: "grounded", reply: "Grounded Policy Summary (Operations Handbook PDF):\n• Standard Refunds: Full refund within 14 days.\n• SLA Escalation: Critical tickets escalate within 2 hours to Tier-2 Ops." };
+      }
+      return { route: "general", status: "ignored", reply: "General Triage: Message did not match sales, support, or knowledge-base intent and was logged without creating a CRM lead or ticket." };
+    }
+
+    function showCard(data, status, ok, ms, isLive) {
+      var raw = JSON.stringify(data);
+      var low = raw.toLowerCase();
 
 
+       
