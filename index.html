@@ -3,141 +3,101 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Multi-Agent AI Operations Hub — Live Demo Console</title>
+  <title>Multi-Agent AI Operations Hub</title>
   <style>
-    :root { --bg: #0b1120; --card: #111827; --inner: #0f172a; --border: #1f2937; --text: #f3f4f6; --muted: #9ca3af; --accent: #3b82f6; }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px; line-height: 1.5; }
-    .container { max-width: 860px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-    .header h1 { margin: 0 0 6px; font-size: 1.5rem; }
-    .header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
-    .repo-link { background: #1e293b; color: #e2e8f0; text-decoration: none; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    .mode-bar { background: var(--inner); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
-    .mode-pill { display: inline-block; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-    .mode-sim { background: rgba(139,92,246,0.18); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.4); }
-    .mode-live { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
-    .grid-3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
-    @media (max-width: 720px) { .grid-3 { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
-    input, textarea { width: 100%; background: var(--inner); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; outline: none; }
-    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .preset-btn { background: #1e293b; color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 9px 14px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
-    .preset-btn:hover { background: #334155; }
-    .send-btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 11px 20px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 12px; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; }
-    .route-sales { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
-    .route-support { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
-    .route-rag { background: rgba(139,92,246,0.18); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.4); }
-    .route-general { background: rgba(107,114,128,0.25); color: #d1d5db; border: 1px solid rgba(107,114,128,0.4); }
-    .meta-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .reply-box { background: var(--inner); border: 1px solid var(--border); border-radius: 8px; padding: 14px; line-height: 1.6; white-space: pre-wrap; font-size: 0.94rem; }
-    details { margin-top: 12px; }
-    summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; }
-    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; color: #93c5fd; margin-top: 8px; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0b1120; color: #f3f4f6; padding: 24px 16px; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 11px; color: #9ca3af; font-weight: 700; margin-bottom: 5px; text-transform: uppercase; }
+    input, textarea { width: 100%; background: #0f172a; border: 1px solid #1f2937; color: #fff; border-radius: 8px; padding: 9px 11px; font-size: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    button { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .primary { background: #3b82f6; border-color: #3b82f6; margin-top: 10px; font-size: 14px; padding: 10px 18px; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(139,92,246,0.2); color: #c4b5fd; }
+    .reply { background: #0f172a; border: 1px solid #1f2937; border-radius: 8px; padding: 14px; white-space: pre-wrap; margin-top: 10px; line-height: 1.5; }
+    pre { background: #020617; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 12px; color: #93c5fd; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div>
-        <h1>Multi-Agent AI Operations Hub</h1>
-        <p>4-Way Intent Router Console • Sales Qualification • Email-Verified Support • PDF RAG Knowledge</p>
-      </div>
-      <a class="repo-link" href="https://github.com" target="_blank">View GitHub Architecture →</a>
-    </div>
-
-    <div class="panel">
-      <div class="mode-bar">
-        <span id="modePill" class="mode-pill mode-sim">● INTERACTIVE PREVIEW MODE</span>
-        <span id="modeHint" style="color:var(--muted); font-size:0.82rem; margin-left:8px;">No API key required—tap any preset below to test instantly.</span>
-      </div>
-      <div class="grid-3">
-        <div>
-          <label for="webhookUrl">Front-Door Router Webhook (POST)</label>
-          <input id="webhookUrl" type="url" value="https://khalid-n8n.app.n8n.cloud/webhook/front-door-router" />
-        </div>
-        <div>
-          <label for="apiKey">x-api-key Header (Optional)</label>
-          <input id="apiKey" type="password" placeholder="Leave blank for Preview Mode" oninput="updateModeBadge()" />
-        </div>
-        <div>
-          <label for="customerEmail">Customer Email (Context)</label>
-          <input id="customerEmail" type="email" value="sarah.connor@example.com" />
-        </div>
+  <div class="wrap">
+    <h2>Multi-Agent AI Operations Hub</h2>
+    <p style="color:#9ca3af;margin-top:-10px;">4-Way Intent Router Console • Sales • Support • PDF RAG • General Triage</p>
+    <div class="card">
+      <div style="margin-bottom:12px;"><span id="mode" class="pill">PREVIEW MODE (No API Key Needed)</span></div>
+      <div class="grid">
+        <div><label>Webhook URL</label><input id="url" value="https://khalid-n8n.app.n8n.cloud/webhook/front-door-router" /></div>
+        <div><label>x-api-key (Optional)</label><input id="key" type="password" placeholder="Leave blank for preview" oninput="setMode()" /></div>
+        <div><label>Customer Email</label><input id="email" value="sarah.connor@example.com" /></div>
       </div>
     </div>
-
-    <div class="panel">
-      <label>One-Click Test Scenarios (Tap Any Button to Run)</label>
-      <div class="presets">
-        <button type="button" class="preset-btn" onclick="runPreset('sales')">1. Sales Lead Inquiry</button>
-        <button type="button" class="preset-btn" onclick="runPreset('support')">2. Order Support (ORD-101)</button>
-        <button type="button" class="preset-btn" onclick="runPreset('rag')">3. Policy / SOP (RAG)</button>
-        <button type="button" class="preset-btn" onclick="runPreset('general')">4. Off-Topic Triage</button>
+    <div class="card">
+      <label>One-Click Scenarios</label>
+      <div class="row">
+        <button type="button" onclick="pick('sales')">1. Sales Lead Inquiry</button>
+        <button type="button" onclick="pick('support')">2. Order Support (ORD-101)</button>
+        <button type="button" onclick="pick('rag')">3. Policy / SOP (RAG)</button>
+        <button type="button" onclick="pick('general')">4. Off-Topic Triage</button>
       </div>
-      <label for="messageInput">Inbound Customer / Lead Message</label>
-      <textarea id="messageInput" rows="3" placeholder="Type an inbound lead inquiry, order number, or company policy question..."></textarea>
-      <button type="button" id="sendBtn" class="send-btn" onclick="sendRequest()">Route Message →</button>
+      <label>Inbound Message</label>
+      <textarea id="msg" rows="3" placeholder="Click a scenario above or type a message..."></textarea>
+      <button type="button" class="primary" onclick="go()">Route Message →</button>
     </div>
-
-    <div id="resultPanel" class="panel" style="display:none;">
-      <div class="meta-row">
-        <div>
-          <span id="routeBadge" class="badge route-general">ROUTED</span>
-          <span id="latencyText" style="color:var(--muted); font-size:0.82rem; margin-left:8px;"></span>
-        </div>
-        <span id="statusText" style="font-size:0.82rem; color:#34d399; font-weight:600;"></span>
-      </div>
-      <div id="replyBox" class="reply-box"></div>
-      <details>
-        <summary>Inspect Raw JSON Payload & Trace</summary>
-        <pre id="rawJson"></pre>
-      </details>
+    <div id="out" class="card" style="display:none;">
+      <div><span id="badge" class="pill">ROUTED</span> <span id="stat" style="color:#34d399;font-size:13px;font-weight:700;margin-left:8px;"></span></div>
+      <div id="txt" class="reply"></div>
+      <pre id="raw"></pre>
     </div>
   </div>
-
   <script>
-    var PRESETS = {
-      sales: { email: "sarah@apexlogistics.io", message: "Hi, I'm Sarah Jenkins from Apex Logistics. We have a 45-person ops team and want pricing for automating inbound lead triage and CRM updates." },
-      support: { email: "sarah.connor@example.com", message: "Can you check the delivery status of order ORD-101? My customer hasn't received a tracking update yet." },
-      rag: { email: "ops@company.com", message: "What is our company refund and SLA escalation policy according to the operations handbook?" },
-      general: { email: "guest@example.com", message: "What is the weather like in Tokyo right now?" }
+    var P = {
+      sales: ["sarah@apexlogistics.io", "Hi, I'm Sarah Jenkins from Apex Logistics. We have a 45-person ops team and want pricing for automating inbound lead triage."],
+      support: ["sarah.connor@example.com", "Can you check the delivery status of order ORD-101?"],
+      rag: ["ops@company.com", "What is our company refund and SLA escalation policy according to the operations handbook?"],
+      general: ["guest@example.com", "What is the weather like in Tokyo right now?"]
     };
-
-    function updateModeBadge() {
-      var hasKey = document.getElementById("apiKey").value.trim().length > 0;
-      var pill = document.getElementById("modePill");
-      var hint = document.getElementById("modeHint");
-      pill.className = hasKey ? "mode-pill mode-live" : "mode-pill mode-sim";
-      pill.textContent = hasKey ? "● LIVE N8N CLOUD EXECUTION" : "● INTERACTIVE PREVIEW MODE";
-      hint.textContent = hasKey ? "Requests are routed live to your production n8n webhooks." : "No API key required—tap any preset below to test instantly.";
+    function setMode() {
+      var k = document.getElementById("key").value.trim();
+      var m = document.getElementById("mode");
+      m.textContent = k ? "LIVE N8N CLOUD MODE" : "PREVIEW MODE (No API Key Needed)";
+      m.style.color = k ? "#34d399" : "#c4b5fd";
     }
-
-    function runPreset(key) {
-      document.getElementById("messageInput").value = PRESETS[key].message;
-      document.getElementById("customerEmail").value = PRESETS[key].email;
-      sendRequest();
+    function pick(t) {
+      document.getElementById("email").value = P[t][0];
+      document.getElementById("msg").value = P[t][1];
+      go();
     }
-
-    function getSimulated(msg, email) {
-      var m = msg.toLowerCase();
-      if (m.indexOf("pricing") !== -1 || m.indexOf("lead") !== -1 || m.indexOf("apex") !== -1) {
-        return { route: "sales", status: "qualified", lead_score: 92, tier: "Hot", reply: "Lead Qualified (Score: 92/100 — Hot Tier)\n• Contact: " + email + "\n• Action: Logged in Airtable Client Leads, triggered priority alert, and queued 48h follow-up." };
-      }
-      if (m.indexOf("ord-") !== -1 || m.indexOf("order") !== -1 || m.indexOf("tracking") !== -1) {
-        return { route: "support", status: "verified", order_id: "ORD-101", reply: "Order Verified for " + email + ":\n• Order ID: ORD-101\n• Status: In Transit — Estimated delivery tomorrow by 5:00 PM.\n• Trace logged in Airtable Support Tickets." };
-      }
-      if (m.indexOf("policy") !== -1 || m.indexOf("refund") !== -1 || m.indexOf("sla") !== -1 || m.indexOf("handbook") !== -1) {
-        return { route: "knowledge_base", status: "grounded", reply: "Grounded Policy Summary (Operations Handbook PDF):\n• Standard Refunds: Full refund within 14 days.\n• SLA Escalation: Critical tickets escalate within 2 hours to Tier-2 Ops." };
-      }
-      return { route: "general", status: "ignored", reply: "General Triage: Message did not match sales, support, or knowledge-base intent and was logged without creating a CRM lead or ticket." };
+    function show(d, code, live) {
+      var r = d.route || d.intent || "routed";
+      document.getElementById("badge").textContent = "ROUTE: " + r.toUpperCase();
+      document.getElementById("stat").textContent = live ? ("HTTP " + code + " LIVE") : "HTTP 200 PREVIEW";
+      document.getElementById("txt").textContent = d.reply || d.answer || d.output || d.message || JSON.stringify(d);
+      document.getElementById("raw").textContent = JSON.stringify(d, null, 2);
+      document.getElementById("out").style.display = "block";
     }
+    function go() {
+      var u = document.getElementById("url").value.trim();
+      var k = document.getElementById("key").value.trim();
+      var e = document.getElementById("email").value.trim();
+      var m = document.getElementById("msg").value.trim();
+      if (!m) { alert("Tap a scenario button or enter a message first."); return; }
+      if (!k) {
+        var l = m.toLowerCase();
+        var sim = l.indexOf("pricing") > -1 || l.indexOf("lead") > -1 ? { route: "sales", reply: "Lead Qualified (Score: 92/100 — Hot Tier) for " + e + ". Logged in Airtable Client Leads & queued 48h follow-up." }
+          : l.indexOf("ord-") > -1 || l.indexOf("order") > -1 ? { route: "support", reply: "Order ORD-101 Verified for " + e + ": In Transit — Estimated delivery tomorrow by 5:00 PM." }
+          : l.indexOf("policy") > -1 || l.indexOf("refund") > -1 ? { route: "knowledge_base", reply: "Grounded Policy (Operations Handbook PDF): Full refund within 14 days; critical SLAs escalate in 2 hours." }
+          : { route: "general", reply: "General Triage: Message did not match sales, support, or knowledge-base intent and was logged without creating a record." };
+        show(sim, 200, false);
+        return;
+      }
+      fetch(u, { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": k }, body: JSON.stringify({ message: m, query: m, email: e }) })
+        .then(function(r) { return r.text().then(function(t) { var d; try { d = JSON.parse(t); } catch(x) { d = { raw: t }; } show(d, r.status, true); }); })
+        .catch(function(err) { alert("Error: " + err.message); });
+    }
+  </script>
+</body>
+</html>
 
-    function showCard(data, status, ok, ms, isLive) {
-      var raw = JSON.stringify(data);
-      var low = raw.toLowerCase();
-
-
-       
+ 
