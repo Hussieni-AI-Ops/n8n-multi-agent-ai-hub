@@ -100,5 +100,5 @@ flowchart TD
 ![Real-Time Router Observability Dashboard](Screenshot_20261217_204149.jpg)
 
 ### 7. AI Lead Pipeline & CRM Scoring Dashboard (Airtable)
-![AI Lead Pipeline and CRM Scoring Dashboard](Screenshot_20261217_204235_com.huawei.browser_edit_...jpg)
+![AI Lead Pipeline and CRM Scoring Dashboard](Screenshot_20261217_204235_com.huawei.browser_edit_2993417938209649.jpg)
 
