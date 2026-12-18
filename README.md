@@ -1,6 +1,6 @@
 # Multi-Agent AI Operations Hub (n8n + OpenAI + Airtable + RAG)
 
-A production-hardened, multi-agent AI operations system built in **n8n** that classifies incoming customer inquiries at a unified webhook front door and routes them to specialized autonomous agents for **Speed-to-Lead Sales Qualification**, **Customer Support & Order Operations**, and **SOP / Document Knowledge Retrieval (RAG)**—complete with automated regression testing, Airtable observability, and global error alerting.
+A production-hardened, multi-agent AI operations system built in **n8n** that classifies incoming customer inquiries at a unified webhook front door and routes them to specialized autonomous agents for **Speed-to-Lead Sales Qualification**, **Customer Support & Order Operations**, and **SOP / Document Knowledge Retrieval (RAG)**—complete with automated regression testing, Airtable executive dashboards, and global error alerting.
 
 🔗 **Live Interactive Demo Console:** [https://hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub/](https://hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub/) *(Supports instant no-API-key Preview Mode and Live Webhook Mode)*
 
@@ -16,7 +16,7 @@ flowchart TD
     Router -->|intent: support| Support["AI Customer Support & Order Ops Agent<br/>Order Lookup, Policy & Human Escalation"]
     Router -->|intent: knowledge_base| RAG["AI Knowledge-Base RAG Agent<br/>Vector Search over Company PDFs"]
     
-    Sales --> Airtable[("Airtable Operations Hub<br/>Leads, Traces & Eval Logs")]
+    Sales --> Airtable[("Airtable Operations Hub<br/>Leads, Traces, Dashboards & Eval Logs")]
     Support --> Airtable
     RAG --> Airtable
     Router --> Airtable
@@ -88,6 +88,18 @@ Every prompt or routing update is validated using [`Eval & Regression Test Runne
 
 ---
 
+## Airtable Executive Operations Dashboards
+
+Real-time KPI interfaces monitoring inbound lead qualification (`43` total leads, `12` automated follow-ups sent), intent routing distribution (`77` logged requests at `0.99` average confidence), and status breakdowns—with zero PII exposed.
+
+### Intent Router Logs & Confidence Metrics
+![Airtable Router Logs Dashboard](09-airtable-leads-dashboard.jpg)
+
+### Client Leads & Qualification Breakdown
+![Airtable Client Leads Dashboard](10-airtable-router-logs-dashboard.jpg)
+
+---
+
 ## Workflow Inventory
 
 | Workflow File | Role | Key Capabilities |
@@ -116,7 +128,7 @@ Every prompt or routing update is validated using [`Eval & Regression Test Runne
 
 * **Orchestration & Agents:** n8n Cloud
 * **LLMs & Embeddings:** OpenAI (`GPT-4o` / `GPT-4o-mini`, `text-embedding-3-small`)
-* **Database & Eval Logging:** Airtable
+* **Database & Dashboards:** Airtable (Tables & Executive Interfaces)
 * **Frontend Demo Console:** HTML5 / JavaScript hosted on GitHub Pages
 * **Monitoring & API Testing:** UptimeRobot, Hoppscotch
 
@@ -131,3 +143,7 @@ Every prompt or routing update is validated using [`Eval & Regression Test Runne
    * **Airtable Personal Access Token / OAuth2** (pointing to your Leads, Traces, and Eval tables)
    * **Header Auth** (`Name: x-api-key`, `Value: <your-secret-key>`)
 4. Update the internal HTTP Request URLs in `Multi-Agent Front-Door Router` and `Eval & Regression Test Runner` to match your n8n instance's production webhook URLs, then toggle all workflows to **Active**.
+
+
+
+
