@@ -1,0 +1,383 @@
+{
+  "name": "AI Knowledge-Base RAG Agent - Husseini",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Knowledge Base PDF Uploader",
+        "formDescription": "Upload company PDFs to index into the AI Knowledge Base.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Company Document",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        112
+      ],
+      "id": "6fc5f79c-de84-4ce2-bc4e-0b71d30b0388",
+      "name": "On form submission",
+      "webhookId": "6e900009-107f-4ec7-8628-6c4f2dd661f6"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "company_knowledge_base",
+          "mode": "list"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "09a872f9-0464-417a-9157-13b48815b107",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        240
+      ],
+      "id": "04850aff-f989-42a2-84cb-20c39357d27f",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "n2U58b6rLaQ7MX7F",
+          "name": "OpenAI - Husseini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        240
+      ],
+      "id": "4155aaff-4222-4128-8964-75edf5f2feb6",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "f09bf02c-8aaf-418f-a38e-2b97b7176ad1",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        848
+      ],
+      "id": "d4b16a85-8730-4a8e-b26f-7f293aaba2ad",
+      "name": "RAG Query Webhook",
+      "webhookId": "f09bf02c-8aaf-418f-a38e-2b97b7176ad1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lwJjms57kojVKarh",
+          "name": "Header Auth - Husseini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "214faa4b-0434-49f0-9723-e4543987c5dc",
+              "leftValue": "={{ ($json.body.message || $json.body.query || '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        848
+      ],
+      "id": "e8595bb6-3a7e-49b5-a722-46d953089f4a",
+      "name": "Validate Query Input"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"message\": \"Query message cannot be empty.\"\n}\n",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        592,
+        1040
+      ],
+      "id": "2a0f71c1-9d32-41c9-ba00-e40d10fcff2b",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.message || $json.body.query }}",
+        "options": {
+          "systemMessage": "You are an accurate, helpful Company Knowledge-Base Assistant.\nALWAYS call the company_knowledge_base tool first on EVERY user message before responding—even if the user asks a general question like \"summarize the document\" or doesn't name a specific file.\nBase your answer strictly on the retrieved documents. If the tool returns no matching content, clearly state that no matching information was found in the current knowledge base.\nKeep answers concise, clear, and polite.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        480,
+        432
+      ],
+      "id": "7f25e6a6-1613-40de-afc7-37985a5094f6",
+      "name": "Knowledge Base RAG Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra",
+          "cachedResultName": "gpt-6.1-terra",
+          "cachedResultUrl": ""
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        672
+      ],
+      "id": "f9dbcbdd-f6d1-418e-b988-65a9916131f0",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "n2U58b6rLaQ7MX7F",
+          "name": "OpenAI - Husseini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search internal company PDFs, FAQs, policies, and documentation to answer user questions.",
+        "memoryKey": {
+          "__rl": true,
+          "value": "company_knowledge_base",
+          "mode": "list",
+          "cachedResultName": "company_knowledge_base"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        592,
+        672
+      ],
+      "id": "138da10b-029f-4029-8511-4bbef7c3640a",
+      "name": "company_knowledge_base"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        880
+      ],
+      "id": "2a300d5a-5abd-4128-ba8d-5f05ad3c4b28",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "n2U58b6rLaQ7MX7F",
+          "name": "OpenAI - Husseini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"agent\": \"knowledge_base_rag\",\n  \"answer\": {{ JSON.stringify($json.output) }}\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        640
+      ],
+      "id": "d2f84b4b-8e88-4b42-8eb9-a73649d300b1",
+      "name": "Return RAG Answer"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG Query Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Query Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Query Input": {
+      "main": [
+        [
+          {
+            "node": "Knowledge Base RAG Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Knowledge Base RAG Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "company_knowledge_base": {
+      "ai_tool": [
+        [
+          {
+            "node": "Knowledge Base RAG Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "company_knowledge_base",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge Base RAG Agent": {
+      "main": [
+        [
+          {
+            "node": "Return RAG Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "ywnLswpkMuG785TS",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "a8456cf5-b131-41ef-b36e-e47c3b4d1c82",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "17e60f7a95fc295263b96785a14dd3fa2db2b0c5fd8b37118eba672e9ff40b09"
+  },
+  "nodeGroups": [],
+  "id": "dHnbnsWGItwLcTiY",
+  "tags": []
+}

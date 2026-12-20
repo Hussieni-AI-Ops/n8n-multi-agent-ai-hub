@@ -1,0 +1,535 @@
+{
+  "name": "AI Customer Support & Order Ops Agent - Husseini",
+  "nodes": [
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Look up customer order details in Store Orders by order_id or customer_email.\n",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "LPQKOJPLTIMinVhy",
+          "mode": "list",
+          "cachedResultName": "Store Orders",
+          "cachedResultUrl": "/projects/CAxGkp22N751J4Ks/datatables/LPQKOJPLTIMinVhy"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "order_id",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Value', ``, 'string') }}"
+            },
+            {
+              "keyName": "customer_email",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions1_Value', ``, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        240
+      ],
+      "id": "cae0a779-688a-4171-aa63-a7f23bceffd3",
+      "name": "lookup_order"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "92074680-98d6-4959-a5c3-fad5645f03f6",
+              "leftValue": "={{ $json.body?.customer_email || $json.body?.email || $json.customer_email || $json.email || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a18ec104-3132-41da-abc1-238c945b993d",
+              "leftValue": "={{ $json.body?.message || $json.message || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        256
+      ],
+      "id": "55b26fa9-ec44-4e57-b37c-017fa73b1b87",
+      "name": "Validate Input"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"message\": \"Missing required fields: customer_email and message are required.\"\n}\n",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        640,
+        400
+      ],
+      "id": "1de07990-c482-4070-b3e0-53fd0b4994aa",
+      "name": "Respond 400"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "620f2ab0-7783-4085-8083-36182a797b80",
+              "leftValue": "={{ $json.output.needs_escalation }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1040,
+        112
+      ],
+      "id": "2e58bf52-5a52-4182-a73b-93a93f84d91b",
+      "name": "Needs Escalation?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"escalated\",\n  \"order_id\": \"{{ $('Customer Support & Order Ops Agent').item.json.output.order_id }}\",\n  \"escalation_reason\": {{ JSON.stringify($('Customer Support & Order Ops Agent').item.json.output.escalation_reason || \"Customer requested escalation\") }},\n  \"reply\": {{ JSON.stringify($('Customer Support & Order Ops Agent').item.json.output.customer_reply) }}\n}\n\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1712,
+        16
+      ],
+      "id": "e5b4b08a-454f-4512-93ec-45ac69102751",
+      "name": "Respond Escalated"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Customer Email: {{ $json.body?.customer_email || $json.body?.email || $json.customer_email || $json.email || 'Not provided' }}\nOrder ID (if provided): {{ $json.body?.order_id || $json.order_id || 'Not provided' }}\nCustomer Message: {{ $json.body?.message || $json.message }}\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an E-commerce Customer Support & Order Operations Agent.\nAlways use the lookup_order tool whenever an order_id or customer_email is mentioned.\n\nSTORE POLICIES:\n- Standard shipping takes 3-5 business days.\n- Orders delayed by 2+ days qualify for a 10% apology discount code (SORRY10) and must be escalated to human ops.\n- Returns & refunds are accepted within 14 days of delivery if the item is unused. All refund/return requests must be escalated to a human agent for approval.\n- Never invent tracking numbers, delivery dates, or order statuses. If no order is found, politely ask the customer to double-check their Order ID.\n\nESCALATION RULES:\nSet needs_escalation to true if:\n1) The order status is \"Delayed\"\n2) The customer asks for a refund, return, cancellation, or damaged-item replacement\n3) Urgency is \"High\" or the customer is angry/threatening\n4) No matching order is found despite the customer providing an order ID\n5) The customer explicitly asks to speak with a human, live agent, or representative\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        576,
+        0
+      ],
+      "id": "8ec2d081-a13b-419a-9bb0-8ecb696be3d7",
+      "name": "Customer Support & Order Ops Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "i5tyFj0EuIbP0Sfi",
+          "mode": "list",
+          "cachedResultName": "Escalations",
+          "cachedResultUrl": "/projects/CAxGkp22N751J4Ks/datatables/i5tyFj0EuIbP0Sfi"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_id": "={{ $('Customer Support & Order Ops Agent').item.json.output.order_id }}",
+            "customer_email": "={{ $('Validate Input').item.json.body?.customer_email || $('Validate Input').item.json.body?.email || $('Validate Input').item.json.customer_email || $('Validate Input').item.json.email || '' }}\n",
+            "reason": "={{ $('Customer Support & Order Ops Agent').item.json.output.escalation_reason }}",
+            "customer_message": "={{ $('Validate Input').item.json.body?.message || $('Validate Input').item.json.message || '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customer_message",
+              "displayName": "customer_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        16
+      ],
+      "id": "43972dde-5e91-419e-96c4-f729537821d9",
+      "name": "Log Escalation Ticket",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "sendTo": "Hussieni.aiops@gmail.com",
+        "subject": "=Escalation Alert: Order {{ $('Customer Support & Order Ops Agent').item.json.output.order_id }}",
+        "emailType": "text",
+        "message": "=An order escalation requires attention:\n\nOrder ID: {{ $('Customer Support & Order Ops Agent').item.json.output.order_id }}\nCustomer Email: {{ $('Validate Input').item.json.body?.customer_email || $('Validate Input').item.json.body?.email || $('Validate Input').item.json.customer_email || $('Validate Input').item.json.email || '' }}\nReason: {{ $('Customer Support & Order Ops Agent').item.json.output.escalation_reason }}\nCustomer Message: {{ $('Validate Input').item.json.body?.message || $('Validate Input').item.json.message || '' }}\nAI Reply Sent: {{ $('Customer Support & Order Ops Agent').item.json.output.customer_reply }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1488,
+        16
+      ],
+      "id": "6a096f61-8ffe-4cc9-830b-dbfe71a128c7",
+      "name": "Email Support Escalation Alert",
+      "webhookId": "e4d5fea5-4ab8-4c1a-b205-5f37b5fc7b36",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8fsT3uzrksDJQRLI",
+          "name": "Gmail - Husseini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c95657b5-f64f-4348-8d22-d2c4f46a774a",
+      "name": "Sub-Workflow Trigger"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra",
+          "cachedResultName": "gpt-6.1-terra",
+          "cachedResultUrl": ""
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        240
+      ],
+      "id": "d786e015-2778-49c5-aed2-bf3548571db6",
+      "name": "GPT Support Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "n2U58b6rLaQ7MX7F",
+          "name": "OpenAI - Husseini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body?.sessionId || $json.sessionId || $json.body?.customer_email || $json.body?.email || $json.customer_email || $json.email || 'default-session' }}\n\n",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        592,
+        240
+      ],
+      "id": "54e8938b-3012-4cad-a46f-40fc3d39be16",
+      "name": "Session Chat Memory"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"order_id\": \"ORD-102\",\n  \"issue_category\": \"Delivery Delay\",\n  \"urgency\": \"High\",\n  \"needs_escalation\": true,\n  \"escalation_reason\": \"Order ORD-102 is delayed by 3 days at regional hub\",\n  \"customer_reply\": \"Hi Omar! I checked order ORD-102...\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        240
+      ],
+      "id": "881e3e29-9575-4f10-a2a8-e6c013f503dd",
+      "name": "Parse Support Response JSON"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"resolved\",\n  \"order_id\": \"{{ $json.output.order_id }}\",\n  \"reply\": {{ JSON.stringify($json.output.customer_reply) }}\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1264,
+        208
+      ],
+      "id": "d5022105-6b84-4bc7-8143-5a6224b39188",
+      "name": "Return Support Response"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a7a3c82a-ebbe-45be-9db4-42c7b7317bda",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        256
+      ],
+      "id": "66d4b878-a4e7-4f85-93ea-a231a463c260",
+      "name": "Support Intake Webhook",
+      "webhookId": "a7a3c82a-ebbe-45be-9db4-42c7b7317bda",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lwJjms57kojVKarh",
+          "name": "Header Auth - Husseini"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "lookup_order": {
+      "ai_tool": [
+        [
+          {
+            "node": "Customer Support & Order Ops Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Input": {
+      "main": [
+        [
+          {
+            "node": "Customer Support & Order Ops Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Escalation?": {
+      "main": [
+        [
+          {
+            "node": "Log Escalation Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Support Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Support & Order Ops Agent": {
+      "main": [
+        [
+          {
+            "node": "Needs Escalation?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Escalation Ticket": {
+      "main": [
+        [
+          {
+            "node": "Email Support Escalation Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Support Escalation Alert": {
+      "main": [
+        [
+          {
+            "node": "Respond Escalated",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sub-Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT Support Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Customer Support & Order Ops Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Session Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Customer Support & Order Ops Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Support Response JSON": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Customer Support & Order Ops Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Support Intake Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "z8D4a1d1Bvp9itM5",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "d0831033-5fea-4e5e-aed8-641b72f27089",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "17e60f7a95fc295263b96785a14dd3fa2db2b0c5fd8b37118eba672e9ff40b09"
+  },
+  "nodeGroups": [],
+  "id": "rKMVQAC0sVDhp000",
+  "tags": []
+}
