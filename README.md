@@ -4,7 +4,7 @@
 
 A production AI operations workspace on `husseini.app.n8n.cloud` that classifies incoming requests at a single webhook front door and routes them to specialized agents for sales qualification, support operations, and knowledge-base retrieval—paired with live intake forms, automated regression grading, and global error alerting.
 
-**Interactive Demo Console:** https://github.io
+**Interactive Demo Console:** [hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub](https://hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub/)
 
 ---
 
@@ -68,9 +68,9 @@ Sales managers get real-time visibility into lead status distribution, priority 
 
 Public intake forms do not require `x-api-key`:
 
-- **Smart Invoice Processing & Approval:** https://n8n.cloud
-- **AI Meeting Notes & Action-Item Extractor:** https://n8n.cloud
-- **Knowledge-Base FAQ PDF Upload:** https://n8n.cloud
+- **Smart Invoice Processing & Approval:** [Open Form](https://n8n.cloud)
+- **AI Meeting Notes & Action-Item Extractor:** [Open Form](https://n8n.cloud)
+- **Knowledge-Base FAQ PDF Upload:** [Open Form](https://n8n.cloud)
 
 | Workflow | Exported File | ID / Role |
 | :--- | :--- | :--- |
@@ -90,3 +90,5 @@ Public intake forms do not require `x-api-key`:
 - Route `Classify Intent` to a smaller, lower-latency model
 - Add negative auth and malformed-JSON regression test rows
 - Centralize URLs and environment settings inside a single config node
+-
+
