@@ -1,8 +1,10 @@
 # Multi-Agent AI Operations Hub (n8n + OpenAI + Supabase pgvector + RAG)
 
-A production-hardened, multi-agent AI operations system built in **n8n** (`husseini.app.n8n.cloud`, **v1.0**) that classifies incoming requests at a unified webhook front door and routes them to specialized agents for Speed-to-Lead Sales Qualification, Customer Support & Order Operations, and Knowledge-Base Document Retrieval (RAG), paired with live intake forms, automated regression testing, and global error alerting.
+A production-hardened, multi-agent AI operations system built in **n8n** (`husseini.app.n8n.cloud`, **v1.0**) that classifies incoming requests at a unified webhook front door and routes them to specialized agents for Speed-to-Lead Sales Qualification, Customer Support & Order Operations, and Knowledge-Base Document Retrieval (RAG)—paired with live intake forms, automated regression testing, and global error alerting.
 
 **Live Interactive Demo Console:** https://hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub/ *(Supports instant no-API-key Preview Mode and Live Webhook Mode)*
+
+![Demo Console Preview](01-demo-console-preview.jpg)
 
 ## Live Workflows & Exported Files (v1.0)
 
@@ -16,6 +18,12 @@ A production-hardened, multi-agent AI operations system built in **n8n** (`husse
 | AI Knowledge-Base RAG Agent - Husseini | `AI Knowledge-Base RAG Agent - Husseini_115817.json` | Supabase `pgvector` retrieval (`documents` / `match_documents`, `text-embedding-3-small`, `1536` dimensions) |
 | AI Customer Support & Order Ops Agent - Husseini | `AI Customer Support & Order Ops Agent - Husseini_115759.json` | Downstream handler for `support` / `support_ops_agent` |
 | AI Lead Pipeline - Husseini | `AI Lead Pipeline - Husseini_115834.json` | Downstream handler for `sales` / `sales_lead_agent` |
+
+### Execution Canvases
+
+| Front-Door Router & RAG | Sales Lead Pipeline |
+| :---: | :---: |
+| ![Front-Door Router RAG Execution](02-front-door-router-rag-execution.jpg) | ![Sales Lead Pipeline Execution](06-sales-lead-pipeline-execution.jpg) |
 
 ## Live Production Forms
 
@@ -40,15 +48,20 @@ A production-hardened, multi-agent AI operations system built in **n8n** (`husse
 | `TC-05-SUPPORT` | 8,546 ms | PASS |
 | `TC-06-SALES-NEW` | 15,207 ms | PASS |
 
-## Screenshots
+<details>
+<summary><strong>View Regression Runner & Airtable Test Proof</strong></summary>
 
-![Demo Console Preview](01-demo-console-preview.jpg)
-![Front-Door Router RAG Execution](02-front-door-router-rag-execution.jpg)
-![Sales Lead Pipeline Execution](06-sales-lead-pipeline-execution.jpg)
-![Eval & Regression Runner](07-eval-regression-runner.jpg)
-![Airtable Eval Results](08-airtable-eval-results.jpg)
-![Executive Operations Router Logs Dashboard](09-airtable-leads-dashboard.jpg)
-![Executive Operations Client Leads Dashboard](10-airtable-router-logs-dashboard.jpg)
+| Eval & Regression Runner | Airtable Test Cases (6/6 PASS) |
+| :---: | :---: |
+| ![Eval & Regression Runner](07-eval-regression-runner.jpg) | ![Airtable Eval Results](08-airtable-eval-results.jpg) |
+
+</details>
+
+## Executive Operations Dashboards
+
+| Router Logs (`77` Requests, `0.99` Avg Confidence) | Client Leads (`43` Total, `4` Hot, `12` Follow-Ups) |
+| :---: | :---: |
+| ![Executive Operations Router Logs Dashboard](09-airtable-leads-dashboard.jpg) | ![Executive Operations Client Leads Dashboard](10-airtable-router-logs-dashboard.jpg) |
 
 ## Optional v1.1 Upgrades
 
