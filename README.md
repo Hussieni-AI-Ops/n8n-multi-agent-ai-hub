@@ -1,45 +1,107 @@
-# Multi-Agent AI Operations Hub (n8n + OpenAI + Supabase pgvector + RAG)
+<div align="center">
 
-A production-hardened, multi-agent AI operations system built in **n8n** (`husseini.app.n8n.cloud`, **v1.0**) that classifies incoming requests at a unified webhook front door and routes them to specialized agents for Speed-to-Lead Sales Qualification, Customer Support & Order Operations, and Knowledge-Base Document Retrieval (RAG)—paired with live intake forms, automated regression testing, and global error alerting.
+<h1>Multi-Agent AI Operations Hub</h1>
 
-**Live Interactive Demo Console:** https://hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub/ *(Supports instant no-API-key Preview Mode and Live Webhook Mode)*
+<p>Unified intent routing, sales qualification, support operations, and Supabase <code>pgvector</code> retrieval—built in <strong>n8n v1.0</strong>.</p>
 
-![Demo Console Preview](01-demo-console-preview.jpg)
+<p>
+  <img src="https://shields.io" alt="v1.0" />
+  <img src="https://shields.io" alt="6/6 PASS" />
+  <img src="https://shields.io" alt="Supabase pgvector" />
+  <img src="https://shields.io" alt="x-api-key" />
+</p>
 
-## Live Workflows & Exported Files (v1.0)
+<p>
+  <a href="https://hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub/"><strong>Launch Interactive Demo</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="#live-production-forms">Intake Forms</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#workflow-inventory">Workflows</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#verification">Verification</a>
+</p>
 
-| Workflow | Exported File | ID / Role |
+<br />
+
+<img src="01-demo-console-preview.jpg" alt="Multi-Agent AI Operations Hub Console" width="90%" />
+
+</div>
+
+<br />
+
+| Metric | Value | Note |
 | :--- | :--- | :--- |
-| Multi-Agent Front-Door Router - Husseini | `Multi-Agent Front-Door Router - Husseini_115854.json` | `QGbIK5VyPo9K1dS6` — Normalizes outputs via `Edit Fields1`–`3` (`status: success`) and returns `First Incoming Item` |
-| Eval & Regression Test Runner (v1.0) - Husseini | `Eval & Regression Test Runner (v1.0) - Husseini_115657.json` | `uuSZKYJCDtCe8MR3` — `Prepare Dynamic Inputs`, `Stamp Start`, and `Assert & Grade` (`6/6 PASS`, `44,147 ms`) |
-| Global Error Alert Handler-Husseini | `Global Error Alert Handler_030501.json` | `xt1DDX75McJR5JBh` — Captures runtime failures across live workflows |
-| Smart Invoice Processing & Approval | `Smart Invoice Processing & Approval System - Husseini_012102.json` | `Y4PxTtis6kqGVr5k` — Extracts invoice/receipt fields and routes department approvals |
-| AI Meeting Notes & Action-Item Extractor | `AI Meeting Notes & Action-Item Extractor_030442.json` | `WWMCTcKYANOnPQv3` — Turns submitted meeting notes into structured action items |
-| AI Knowledge-Base RAG Agent - Husseini | `AI Knowledge-Base RAG Agent - Husseini_115817.json` | Supabase `pgvector` retrieval (`documents` / `match_documents`, `text-embedding-3-small`, `1536` dimensions) |
-| AI Customer Support & Order Ops Agent - Husseini | `AI Customer Support & Order Ops Agent - Husseini_115759.json` | Downstream handler for `support` / `support_ops_agent` |
-| AI Lead Pipeline - Husseini | `AI Lead Pipeline - Husseini_115834.json` | Downstream handler for `sales` / `sales_lead_agent` |
+| Regression Suite | **6 / 6 PASS** | `44,147 ms` total across all routes |
+| Vector Store | **Supabase `pgvector`** | `documents` / `match_documents` (`1536` dims) |
+| Embeddings | **`text-embedding-3-small`** | OpenAI retrieval pipeline |
+| Live Workflows | **8 exports (`v1.0`)** | Router, RAG, Sales, Support, Forms, Alerts |
 
-### Execution Canvases
-
-| Front-Door Router & RAG | Sales Lead Pipeline |
-| :---: | :---: |
-| ![Front-Door Router RAG Execution](02-front-door-router-rag-execution.jpg) | ![Sales Lead Pipeline Execution](06-sales-lead-pipeline-execution.jpg) |
+---
 
 ## Live Production Forms
 
-- **Smart Invoice Processing & Approval:** https://n8n.cloud
-- **AI Meeting Notes & Action-Item Extractor:** https://n8n.cloud
-- **Knowledge-Base FAQ PDF Upload:** https://n8n.cloud
+- **Smart Invoice Processing & Approval** — https://n8n.cloud
+- **AI Meeting Notes & Action-Item Extractor** — https://n8n.cloud
+- **Knowledge-Base FAQ PDF Upload** — https://n8n.cloud
 
-## RAG Vector Store
+---
 
-- **Provider:** Supabase `pgvector` (migrated off Simple Vector Store after pausing Pinecone)
-- **Table & Function:** `documents` table with `match_documents` RPC function
-- **Embeddings:** OpenAI `text-embedding-3-small` (`1536` dimensions)
+## Executive Dashboards
 
-## Automated Regression Suite (`6/6 PASS` — `44,147 ms` Total)
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="09-airtable-leads-dashboard.jpg" alt="Router Logs Dashboard" width="100%" />
+      <br />
+      <sub><strong>Router Logs</strong> &mdash; 77 requests, 0.99 avg confidence</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="10-airtable-router-logs-dashboard.jpg" alt="Client Leads Dashboard" width="100%" />
+      <br />
+      <sub><strong>Client Leads</strong> &mdash; 43 total, 4 hot, 12 follow-ups sent</sub>
+    </td>
+  </tr>
+</table>
 
-| Test Case | Latency | Result |
+---
+
+## Workflow Inventory
+
+| Workflow | File | ID / Responsibility |
+| :--- | :--- | :--- |
+| Multi-Agent Front-Door Router | `Multi-Agent Front-Door Router - Husseini_115854.json` | `QGbIK5VyPo9K1dS6` &mdash; `Edit Fields1`–`3` (`status: success`), returns `First Incoming Item` |
+| Eval & Regression Test Runner | `Eval & Regression Test Runner (v1.0) - Husseini_115657.json` | `uuSZKYJCDtCe8MR3` &mdash; `Prepare Dynamic Inputs`, `Stamp Start`, `Assert & Grade` |
+| Global Error Alert Handler | `Global Error Alert Handler_030501.json` | `xt1DDX75McJR5JBh` &mdash; Runtime failure capture across live workflows |
+| Smart Invoice Processing & Approval | `Smart Invoice Processing & Approval System - Husseini_012102.json` | `Y4PxTtis6kqGVr5k` &mdash; Invoice extraction and department approval routing |
+| AI Meeting Notes Extractor | `AI Meeting Notes & Action-Item Extractor_030442.json` | `WWMCTcKYANOnPQv3` &mdash; Structured action items from meeting notes |
+| AI Knowledge-Base RAG Agent | `AI Knowledge-Base RAG Agent - Husseini_115817.json` | Supabase `pgvector` (`documents` / `match_documents`, `1536` dims) |
+| AI Customer Support & Order Ops | `AI Customer Support & Order Ops Agent - Husseini_115759.json` | Handler for `support` / `support_ops_agent` |
+| AI Lead Pipeline | `AI Lead Pipeline - Husseini_115834.json` | Handler for `sales` / `sales_lead_agent` |
+
+<details>
+<summary><strong>Inspect Execution Canvases (Router &amp; Sales Pipeline)</strong></summary>
+<br />
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="02-front-door-router-rag-execution.jpg" alt="Front-Door Router and RAG Canvas" width="100%" />
+      <br />
+      <sub>Front-Door Router &amp; RAG Execution</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="06-sales-lead-pipeline-execution.jpg" alt="Sales Lead Pipeline Canvas" width="100%" />
+      <br />
+      <sub>Sales Lead Pipeline Execution</sub>
+    </td>
+  </tr>
+</table>
+</details>
+
+---
+
+## Verification
+
+| Test Case | Latency | Status |
 | :--- | ---: | :--- |
 | `TC-01-VALIDATION` | 327 ms | PASS |
 | `TC-02-GENERAL` | 2,674 ms | PASS |
@@ -49,28 +111,35 @@ A production-hardened, multi-agent AI operations system built in **n8n** (`husse
 | `TC-06-SALES-NEW` | 15,207 ms | PASS |
 
 <details>
-<summary><strong>View Regression Runner & Airtable Test Proof</strong></summary>
-
-| Eval & Regression Runner | Airtable Test Cases (6/6 PASS) |
-| :---: | :---: |
-| ![Eval & Regression Runner](07-eval-regression-runner.jpg) | ![Airtable Eval Results](08-airtable-eval-results.jpg) |
-
+<summary><strong>Inspect Regression Runner &amp; Test Suite Records</strong></summary>
+<br />
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="07-eval-regression-runner.jpg" alt="Eval and Regression Runner" width="100%" />
+      <br />
+      <sub>Eval &amp; Regression Test Runner</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="08-airtable-eval-results.jpg" alt="Airtable Test Suite Records" width="100%" />
+      <br />
+      <sub>Airtable Test Cases (6 / 6 PASS)</sub>
+    </td>
+  </tr>
+</table>
 </details>
 
-## Executive Operations Dashboards
+---
 
-| Router Logs (`77` Requests, `0.99` Avg Confidence) | Client Leads (`43` Total, `4` Hot, `12` Follow-Ups) |
-| :---: | :---: |
-| ![Executive Operations Router Logs Dashboard](09-airtable-leads-dashboard.jpg) | ![Executive Operations Client Leads Dashboard](10-airtable-router-logs-dashboard.jpg) |
-
-## Optional v1.1 Upgrades
+<details>
+<summary><strong>Planned v1.1 Upgrades &amp; Security Notes</strong></summary>
+<br />
 
 - Unwrap nested `sales` `data` JSON string into structured top-level fields
 - Replace HTTP self-calls with native `Execute Sub-Workflow` nodes
 - Route `Classify Intent` to a smaller, lower-latency model
 - Add negative auth and malformed-JSON regression test rows
 - Centralize URLs and environment settings inside a single config node
+- Webhook authentication requires `x-api-key` (redacted; shared separately in private handover). Public intake forms do not require an API key.
 
-## Authentication
-
-Webhook calls require the `x-api-key` header (redacted; shared separately in private handover). The three public intake forms do not require an API key.
+</details>
