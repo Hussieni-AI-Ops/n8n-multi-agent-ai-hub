@@ -111,7 +111,6 @@ Public intake forms do not require `x-api-key`:
 
 - Replace HTTP self-calls with native `Execute Sub-Workflow` nodes
 - Route `Classify Intent` to a smaller, lower-latency model
-- Add negative auth and malformed-JSON regression test rows
 - Centralize URLs and environment settings inside a single config node
 
 
