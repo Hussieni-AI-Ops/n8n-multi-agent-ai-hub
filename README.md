@@ -95,7 +95,11 @@ Public intake forms do not require `x-api-key`:
 - **AI Meeting Notes (`WWMCTcKYANOnPQv3`)**: `3 x 5000 ms` retries (`Execute Once` off on `Insert row`, on for `Send a message`).
 - **AI Customer Support & Order Ops Agent (`QxFpQull7UWVObsC`)**: `3 x 5000 ms` retries (`On Error: Stop Workflow`) on the AI Agent, `Get row(s)`, `Log Escalation Ticket`, and `Email Support Escalation Alert`; `order_id` + `reason` duplicate-escalation guard (`Escalations` `Get row(s)` with `Always Output Data: ON` + `OR` `If` check routing duplicates straight to `Respond Escalated`).
 - **Multi-Agent Front-Door Router (`QGbIK5VyPo9K1dS6`)**: `3 x 5000 ms` retries on `Classify Intent`, `Log Router Trace` (`On Error: Continue`), `Call Sales Agent`, `Call Support Agent`, and `Call RAG Knowledge Agent` (`On Error: Stop Workflow`).
-- All 5 link to `Global Error Alert Handler-Husseini`.
+- **AI Knowledge-Base RAG Agent (`cGjKhbcEY8XdQHmv`)**: `3 x 5000 ms` retries (`On Error: Stop Workflow`) on `Knowledge Base RAG Agent`.
+- **Eval & Regression Test Runner (v1.0) (`uuSZKYJCDtCe8MR3`)**: Kept manual-only; `3 x 5000 ms` retries (`On Error: Stop Workflow`) on `Search records`, `HTTP Request` (saved `Header Auth account`), and `Airtable Update1`.
+- **Global Error Alert Handler (`xt1DDX75McJR5JBh`)**: `3 x 5000 ms` retries with `On Error: Continue` on `Send a message` (Gmail) and `Send a text message` (Telegram) so a Gmail outage never blocks Telegram alerts.
+- All 7 link to `Global Error Alert Handler-Husseini`.
+
 
 
 
