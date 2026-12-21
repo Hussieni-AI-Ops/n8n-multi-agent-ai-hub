@@ -1,16 +1,16 @@
 # Multi-Agent AI Operations Hub
 
-**n8n v1.0** · **OpenAI** · **Supabase `pgvector`** · **6 / 6 Regression Verified**
+**n8n v1.1** · **OpenAI** · **Supabase `pgvector`** · **8 / 8 Regression Verified (`20,905 ms`)**
 
 A production AI operations workspace on `husseini.app.n8n.cloud` that classifies incoming requests at a single webhook front door and routes them to specialized agents for sales qualification, support operations, and knowledge-base retrieval—paired with live intake forms, automated regression grading, and global error alerting.
 
-**Interactive Demo Console:** [hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub](https://hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub/)
+**Interactive Demo Console:** [hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub/](https://github.io)
 
 ---
 
 ## 1. Interactive Front-Door Console
 
-Visitors and operators can test intent classification without touching n8n or exposing credentials. Preview Mode simulates all four routing scenarios in one click, while Live Webhook Mode posts directly to the router with `x-api-key` authentication (kept redacted in public documentation and shared privately at handover).
+Visitors and operators can test intent classification without touching n8n or exposing credentials. Preview Mode simulates all four routing scenarios in one click, while Live Webhook Mode posts directly to the router with API-key authentication (kept redacted in public documentation and shared privately at handover).
 
 <img src="01-demo-console-preview.jpg" alt="Multi-Agent AI Operations Hub Console" width="90%" />
 
@@ -18,7 +18,7 @@ Visitors and operators can test intent classification without touching n8n or ex
 
 ## 2. Intent Routing & Knowledge-Base Retrieval
 
-`Multi-Agent Front-Door Router - Husseini` (`QGbIK5VyPo9K1dS6`) validates incoming payloads, classifies intent, and normalizes branch outputs through `Edit Fields1` (`a8ae2a`: `sales` / `sales_lead_agent`), `Edit Fields2` (`a008fd`: `support` / `support_ops_agent`), and `Edit Fields3` (`739830`: `rag` / `knowledge_base_rag`). Each branch stamps `status: success` with `Include Other Input Fields` enabled and feeds `Return Routed Response` (`First Incoming Item`). Knowledge retrieval runs on Supabase `pgvector` (`documents` table, `match_documents` RPC function, OpenAI `text-embedding-3-small`, `1536` dimensions).
+`Multi-Agent Front-Door Router - Husseini` (`QGbIK5VyPo9K1dS6`) validates incoming payloads, reads environment settings (`env`, `base_url`, and webhook paths) from a centralized `Config` node, classifies intent with `gpt-4.1-mini` (`temp 0`), dispatches child agents over native `Execute Sub-workflow` nodes (`Source: Database`), and normalizes branch outputs through `Edit Fields1` (`sales` / `sales_lead_agent`), `Edit Fields2` (`support` / `support_ops_agent`), and `Edit Fields3` (`rag` / `knowledge_base_rag`). Each branch stamps `status: success` with `Include Other Input Fields` enabled and feeds `Return Routed Response` (`First Incoming Item`). Knowledge retrieval runs on Supabase `pgvector` (`documents` table, `match_documents` RPC function, OpenAI `text-embedding-3-small`, `1536` dimensions) and returns `status`, `agent`, and `answer` via `Format RAG Output`.
 
 <img src="02-front-door-router-rag-execution.jpg" alt="Front-Door Router and RAG Execution" width="90%" />
 
@@ -26,13 +26,13 @@ Visitors and operators can test intent classification without touching n8n or ex
 
 ## 3. Automated Sales Lead Qualification
 
-Qualified sales inquiries flow into `AI Lead Pipeline - Husseini` (`AI Lead Pipeline - Husseini_115834.json`), which checks for duplicate emails, scores company fit and urgency, updates the CRM record, triggers alerts for high-priority leads, and queues follow-up communication.
+Qualified sales inquiries flow into `AI Lead Pipeline - Husseini` (`skfakNpWw67vLO4P`), which normalizes both webhook and sub-workflow payloads through `Normalize Lead Input` (`$json.body ?? $json`), checks for duplicate emails, scores company fit and urgency with `Retry On Fail` (`3 x 5000 ms`) and `Auto-Fix Format` (`gpt-4.1-mini`, temperature `0`) on `Parse Lead Score JSON`, updates the CRM record, triggers alerts for high-priority leads, and queues follow-up communication.
 
 <img src="06-sales-lead-pipeline-execution.jpg" alt="Sales Lead Pipeline Execution" width="90%" />
 
 ---
 
-## 4. Automated Regression Suite (`6 / 6 PASS` — `44,147 ms`)
+## 4. Automated Regression Suite (`8 / 8 PASS` · `20,905 ms`)
 
 `Eval & Regression Test Runner (v1.0) - Husseini` (`uuSZKYJCDtCe8MR3`) generates dynamic timestamped emails in `Prepare Dynamic Inputs`, records per-request timing in `Stamp Start` before each HTTP call, and grades explicit route priority inside `Assert & Grade`.
 
@@ -42,9 +42,28 @@ Qualified sales inquiries flow into `AI Lead Pipeline - Husseini` (`AI Lead Pipe
 
 ## 5. Graded Test Cases & Latency Benchmarks
 
-Every route—including empty-payload validation, general triage, FAQ retrieval, anti-hallucination fallback, support triage, and new sales lead creation—passed end to end in `44,147 ms` total: `TC-01-VALIDATION` (`327 ms`), `TC-02-GENERAL` (`2,674 ms`), `TC-03-RAG-FAQ` (`8,420 ms`), `TC-04-RAG-FALLBACK` (`8,973 ms`), `TC-05-SUPPORT` (`8,546 ms`), and `TC-06-SALES-NEW` (`15,207 ms`).
+Every route—including empty-payload validation, general triage, FAQ retrieval, anti-hallucination fallback, support triage, new sales lead creation, invalid API-key rejection, and malformed JSON handling—passed end to end in `20,905 ms` total with zero error alerts (`70.0%` faster than `69,702 ms` over HTTP self-calls).
 
-<img src="08-airtable-eval-results.jpg" alt="Airtable Test Cases — 6 of 6 PASS" width="90%" />
+| Milestone | Classifier Model | Agent Transport | Total Latency (8 Cases) | Result |
+| :--- | :--- | :--- | ---: | :--- |
+| Baseline router | `gpt-6.1-terra` | HTTP self-calls | `53,494 ms` | `8 / 8 PASS` |
+| Classifier swap | `gpt-4.1-mini` (`temp 0`) | HTTP self-calls | `49,894 ms` | `8 / 8 PASS` |
+| Centralized `Config` node | `gpt-4.1-mini` (`temp 0`) | HTTP self-calls (`Config` URLs) | `69,702 ms` | `8 / 8 PASS` |
+| **v1.1 Native Sub-Workflows** | **`gpt-4.1-mini` (`temp 0`)** | **Native `Execute Sub-workflow`** | **`20,905 ms`** | **`8 / 8 PASS` (`0` error emails)** |
+
+| Test Case | Latency | Status |
+| :--- | ---: | :--- |
+| `TC-01-VALIDATION` | `239 ms` | `PASS` |
+| `TC-02-GENERAL` | `3,213 ms` | `PASS` |
+| `TC-03-RAG-FAQ` | `4,117 ms` | `PASS` |
+| `TC-04-RAG-FALLBACK` | `3,564 ms` | `PASS` |
+| `TC-05-SUPPORT` | `3,355 ms` | `PASS` |
+| `TC-06-SALES-NEW` | `6,119 ms` | `PASS` |
+| `TC-07-AUTH-INVALID` | `77 ms` | `PASS` |
+| `TC-08-BAD-JSON` | `221 ms` | `PASS` |
+| **Total (`Sum`)** | **`20,905 ms`** | **`8 / 8 PASS`** |
+
+<img src="08-airtable-eval-results.jpg" alt="Airtable Test Cases - 8 of 8 PASS" width="90%" />
 
 ---
 
@@ -68,54 +87,35 @@ Sales managers get real-time visibility into lead status distribution, priority 
 
 Public intake forms do not require `x-api-key`:
 
-- **Smart Invoice Processing & Approval:** https://husseini.app.n8n.cloud/form/bd85174e-a428-4c96-a65c-be04ca4e89a4
- - **AI Meeting Notes & Action-Item Extractor:** https://husseini.app.n8n.cloud/form/abe74bf3-ead6-41bf-868d-5130921e12f5
-- **Knowledge-Base FAQ PDF Upload:** https://husseini.app.n8n.cloud/form/f096c867-f955-4d07-acce-cdbe133b6697
+- **Smart Invoice Processing & Approval:** `https://n8n.cloud`
+- **AI Meeting Notes & Action-Item Extractor:** `https://n8n.cloud`
+- **Knowledge-Base FAQ PDF Upload:** `https://n8n.cloud`
+- **Knowledge-Base RAG Query Webhook (`POST`, requires `x-api-key` header):** `https://n8n.cloud`
+- **Multi-Agent Front-Door Router Webhook (`POST`, requires `x-api-key` header):** `https://n8n.cloud`
 
-- **Knowledge-Base RAG Query Webhook (`POST`, requires `x-api-key` header):** `https://husseini.app.n8n.cloud/webhook/b9b7f5f6-e88a-42d6-9489-9f1dd32af898`
-
-- **Multi-Agent Front-Door Router Webhook (`POST`, requires `x-api-key` header):** `https://husseini.app.n8n.cloud/webhook/8cdb66f2-8528-4003-b905-64ac2ffb5a74`
-
-| Workflow | Exported File | ID / Role |
-| :--- | :--- | :--- |
-| Multi-Agent Front-Door Router - Husseini | `Multi-Agent Front-Door Router - Husseini_115854.json` | `QGbIK5VyPo9K1dS6` — Unified intent router & response normalizer |
-| Eval & Regression Test Runner (v1.0) - Husseini | `Eval & Regression Test Runner (v1.0) - Husseini_115657.json` | `uuSZKYJCDtCe8MR3` — Automated 6-case regression & latency runner |
-| Global Error Alert Handler-Husseini | `Global Error Alert Handler_030501.json` | `xt1DDX75McJR5JBh` — Runtime failure capture across live workflows |
-| Smart Invoice Processing & Approval | `Smart Invoice Processing & Approval System-Hussieni.json` | `Y4PxTtis6kqGVr5k` | Invoice/receipt extraction & approval routing |
-| AI Meeting Notes & Action-Item Extractor | `AI Meeting Notes & Action-Item Extractor-Husseini.json` | `WWMCTcKYANOnPQv3` | Meeting notes to structured action items |
-| AI Knowledge-Base RAG Agent - Husseini | `AI Knowledge-Base RAG Agent - Husseini_115817.json` | Supabase `pgvector` retrieval (`documents` / `match_documents`) |
-| AI Customer Support & Order Ops Agent - Husseini | `AI Customer Support & Order Ops Agent - Husseini.json` | Downstream handler for `support` / `support_ops_agent` |
-| AI Lead Pipeline - Husseini | `AI Lead Pipeline - Husseini.json` | Downstream handler for `sales` / `sales_lead_agent` |
-
+| Workflow | Exported File | ID | Role |
+| :--- | :--- | :--- | :--- |
+| `Multi-Agent Front-Door Router - Husseini` | `Multi-Agent Front-Door Router - Husseini.json` | `QGbIK5VyPo9K1dS6` | Unified intent router, `Config` node, native `Execute Sub-workflow` dispatch & response normalizer |
+| `Eval & Regression Test Runner (v1.0) - Husseini` | `Eval & Regression Test Runner (v1.0) - Husseini.json` | `uuSZKYJCDtCe8MR3` | Automated 8-case regression & latency runner |
+| `Global Error Alert Handler-Husseini` | `Global Error Alert Handler-Husseini.json` | `xt1DDX75McJR5JBh` | Runtime failure capture across live workflows |
+| `Smart Invoice Processing & Approval` | `Smart Invoice Processing & Approval System-Hussieni.json` | `Y4PxTtis6kqGVr5k` | Invoice/receipt extraction & approval routing |
+| `AI Meeting Notes & Action-Item Extractor` | `AI Meeting Notes & Action-Item Extractor-Husseini.json` | `WwMCTcKYAN0nPQv3` | Meeting notes to structured action items |
+| `AI Knowledge-Base RAG Agent - Husseini` | `AI Knowledge-Base RAG Agent - Husseini.json` | `cGjKhbcEY8XdQHmv` | Supabase `pgvector` retrieval (`documents` / `match_documents`) & `Format RAG Output` |
+| `AI Customer Support & Order Ops Agent - Husseini` | `AI Customer Support & Order Ops Agent - Husseini.json` | `QxFpQuIl7UWVObsC` | `Normalize Support Input` & downstream handler for `support` / `support_ops_agent` |
+| `AI Lead Pipeline - Husseini` | `AI Lead Pipeline - Husseini.json` | `skfakNpWw67vLO4P` | `Normalize Lead Input` & downstream handler for `sales` / `sales_lead_agent` |
 
 ### Hardening Updates (2026-12-21)
 
 - **Smart Invoice (`Y4PxTtis6kqGVr5k`)**: Safe number/string parsing, `invoice_number` duplicate guard, and `3 x 5000 ms` retries.
-- **AI Lead Pipeline (`skfakNpWw67vLO4P`)**: `.test` domain redirect to `hussieni.aiops@gmail.com` on both gate nodes and `3 x 5000 ms` retries.
-- **AI Meeting Notes (`WWMCTcKYANOnPQv3`)**: `3 x 5000 ms` retries (`Execute Once` off on `Insert row`, on for `Send a message`).
-- **AI Customer Support & Order Ops Agent (`QxFpQull7UWVObsC`)**: `3 x 5000 ms` retries (`On Error: Stop Workflow`) on the AI Agent, `Get row(s)`, `Log Escalation Ticket`, and `Email Support Escalation Alert`; `order_id` + `reason` duplicate-escalation guard (`Escalations` `Get row(s)` with `Always Output Data: ON` + `OR` `If` check routing duplicates straight to `Respond Escalated`).
-- **Multi-Agent Front-Door Router (`QGbIK5VyPo9K1dS6`)**: `3 x 5000 ms` retries on `Classify Intent`, `Log Router Trace` (`On Error: Continue`), `Call Sales Agent`, `Call Support Agent`, and `Call RAG Knowledge Agent` (`On Error: Stop Workflow`).
+- **AI Lead Pipeline (`skfakNpWw67vLO4P`)**: `.test` domain redirect to `hussieni.aiops@gmail.com` on both gate nodes, `3 x 5000 ms` retries on `Send a message` and `Qualify & Score Lead (AI)`, and `Auto-Fix Format` (`gpt-4.1-mini`, temperature `0`) on `Parse Lead Score JSON`.
+- **AI Meeting Notes (`WwMCTcKYAN0nPQv3`)**: `3 x 5000 ms` retries (`Execute Once` off on `Insert row`, on for `Send a message`).
+- **AI Customer Support & Order Ops Agent (`QxFpQuIl7UWVObsC`)**: `3 x 5000 ms` retries (`On Error: Stop Workflow`) on the AI Agent, `Get row(s)`, `Log Escalation Ticket`, and `Email Support Escalation Alert`; `order_id` + `reason` duplicate-escalation guard (`Escalations` `Get row(s)` with `Always Output Data: ON` -> `If` check routing duplicates straight to `Respond Escalated`).
+- **Multi-Agent Front-Door Router (`QGbIK5VyPo9K1dS6`)**: `3 x 5000 ms` retries on `Classify Intent` and `Log Router Trace` (`On Error: Continue`), plus native `Execute Sub-workflow` calls for `Call Sales Agent`, `Call Support Agent`, and `Call RAG Knowledge Agent` (`On Error: Stop Workflow`).
 - **AI Knowledge-Base RAG Agent (`cGjKhbcEY8XdQHmv`)**: `3 x 5000 ms` retries (`On Error: Stop Workflow`) on `Knowledge Base RAG Agent`.
 - **Eval & Regression Test Runner (v1.0) (`uuSZKYJCDtCe8MR3`)**: Kept manual-only; `3 x 5000 ms` retries (`On Error: Stop Workflow`) on `Search records`, `HTTP Request` (saved `Header Auth account`), and `Airtable Update1`.
-- **Global Error Alert Handler (`xt1DDX75McJR5JBh`)**: `3 x 5000 ms` retries with `On Error: Continue` on `Send a message` (Gmail) and `Send a text message` (Telegram) so a Gmail outage never blocks Telegram alerts.
-- All 7 link to `Global Error Alert Handler-Husseini`.
-- - Post-hardening manual regression run (`2026-12-21`): `6/6 PASS` (`TC-01-VALIDATION` through `TC-06-SALES-NEW`, `59,265 ms` total latency); synthetic rows cleared from `Escalations`.
+- **Global Error Alert Handler (`xt1DDX75McJR5JBh`)**: `3 x 5000 ms` retries with `On Error: Continue` on `Send a message` (Gmail) and `Send a text message` (Telegram) so a Gmail outage never blocks Telegram alerts. All live workflows link to `Global Error Alert Handler-Husseini`.
 
-![Customer Support escalation deduplication path (ID #307; lookup_order tool error handled gracefully by the agent)](11-customer-support-escalation-dedupe.jpg)
+![Customer Support escalation deduplication path (ID #307: lookup order tool error handled gracefully by the agent)](11-customer-support-escalation-dedupe.jpg)
 
 ![Post-hardening eval regression run — all nodes green (ID #297)](12-eval-regression-post-hardening.jpg)
-
-
-
-## v1.1 Upgrades (Completed — 2026-12-21)
-
-- Centralized `env`, `base_url`, and agent webhook paths inside a single `Config` node in `Multi-Agent Front-Door Router - Husseini` (`QGbIK5VyPo9K1dS6`).
-- Replaced downstream HTTP self-calls (`Call Sales Agent`, `Call Support Agent`, and `Call RAG Knowledge Agent`) with native `Execute Sub-workflow` nodes backed by `When Executed by Another Workflow` triggers and input normalization across all three child agents while keeping webhook endpoints live.
-- Added `Retry On Fail` (`3 x 5000 ms`) on `Qualify & Score Lead (AI)` and `Auto-Fix Format` (`gpt-4.1-mini`) on `Parse Lead Score JSON` inside `AI Lead Pipeline - Husseini` (`skfakNpWw67vLO4P`).
-- Post-upgrade manual regression run (`2026-12-21`): `8/8 PASS` with zero error alerts (`20,905 ms` total latency, down from `69,702 ms` over HTTP self-calls); `Escalations` table verified empty (`0` rows).
-
-
-
-
-
 
