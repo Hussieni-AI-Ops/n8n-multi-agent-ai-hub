@@ -101,7 +101,9 @@ Public intake forms do not require `x-api-key`:
 - All 7 link to `Global Error Alert Handler-Husseini`.
 - - Post-hardening manual regression run (`2026-12-21`): `6/6 PASS` (`TC-01-VALIDATION` through `TC-06-SALES-NEW`, `59,265 ms` total latency); synthetic rows cleared from `Escalations`.
 
+![Customer Support escalation deduplication path (ID #307; lookup_order tool error handled gracefully by the agent)](11-customer-support-escalation-dedupe.jpg)
 
+![Post-hardening eval regression run — all nodes green (ID #297)](12-eval-regression-post-hardening.jpg)
 
 
 
