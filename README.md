@@ -110,7 +110,7 @@ Webhook endpoints (for `POST` clients and Live Webhook Mode; `x-api-key` header 
 | `AI Lead Pipeline - Husseini` | `AI Lead Pipeline - Husseini.json` | `skfakNpWw67vLO4P` | `Normalize Lead Input` & downstream handler for `sales` / `sales_lead_agent` |
 
 ### Hardening Updates (2026-12-21)
-
+• Smart Invoice Processing & Approval (Smart Invoice Processing & Approval System-Hussieni.json, 31.39 KB): Supports both PDF uploads (via If1 MIME check + Extract From PDF + text chain) and PNG/JPG images, with binary re-attachment (Invoice_File) before Gmail delivery.
 - **Smart Invoice (`Y4PxTtis6kqGVr5k`)**: Safe number/string parsing, `invoice_number` duplicate guard, and `3 x 5000 ms` retries.
 - **AI Lead Pipeline (`skfakNpWw67vLO4P`)**: `.test` domain redirect to `hussieni.aiops@gmail.com` on both gate nodes, `3 x 5000 ms` retries on `Send a message` and `Qualify & Score Lead (AI)`, and `Auto-Fix Format` (`gpt-4.1-mini`, temperature `0`) on `Parse Lead Score JSON`.
 - **AI Meeting Notes (`WwMCTcKYAN0nPQv3`)**: `3 x 5000 ms` retries (`Execute Once` off on `Insert row`, on for `Send a message`).
