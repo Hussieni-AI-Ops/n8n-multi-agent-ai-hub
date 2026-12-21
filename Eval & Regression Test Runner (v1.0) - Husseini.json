@@ -1,0 +1,454 @@
+{
+  "name": "Eval & Regression Test Runner (v1.0) - Husseini",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ae57edf8-83e5-40ad-b3c9-0c1f7f4da535",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appQP2qmQcdZJAMGD",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblqqORIdRXnxBIyv",
+          "mode": "id"
+        },
+        "filterByFormula": "{Active} = 1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        96
+      ],
+      "id": "134af55f-392c-4876-8928-257c8ff839fe",
+      "name": "Search records",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "H0WaJynEpyQckvLj",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const runStamp = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;\nreturn $input.all().map((item) => {\n  const row = item.json || {};\n  const fields = row.fields || {};\n  const rawPayload = String(\n    fields['Payload JSON'] ?? row['Payload JSON'] ?? row.payloadJson ?? row.requestBody ?? '{}'\n  );\n  const updatedPayload = rawPayload\n    .replace(/\\{\\{timestamp\\}\\}/gi, runStamp)\n    .replace(/lead\\+[0-9-]+@/gi, `lead+${runStamp}@`);\n\n  let parsed = {};\n  try {\n    parsed = JSON.parse(updatedPayload);\n  } catch {\n    parsed = {};\n  }\n  const safeJson = JSON.stringify(parsed);\n\n  return {\n    json: {\n      ...row,\n      fields: {\n        ...fields,\n        'Payload JSON': safeJson,\n      },\n      'Payload JSON': safeJson,\n      payloadJson: safeJson,\n      requestBody: safeJson,\n      payload: parsed,\n      body: parsed,\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        96
+      ],
+      "id": "ab3e1ade-abbd-4baa-b2eb-93c82fe4fd55",
+      "name": "Prepare Dynamic Inputs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const outputs = $input.all();\nconst stamped = $('Stamp Start').first()?.json || {};\nconst loopItem = $('Loop Over Items').first()?.json || $('Loop Over Items').item?.json || {};\nconst now = Date.now();\n\nfunction deepParse(val, depth = 0) {\n  if (depth > 4 || val == null) return val;\n  if (typeof val === 'string') {\n    const trimmed = val.trim();\n    if ((trimmed.startsWith('{') && trimmed.endsWith('}')) || (trimmed.startsWith('[') && trimmed.endsWith(']'))) {\n      try {\n        return deepParse(JSON.parse(trimmed), depth + 1);\n      } catch {\n        return val;\n      }\n    }\n    return val;\n  }\n  if (Array.isArray(val)) {\n    return val.map((v) => deepParse(v, depth + 1));\n  }\n  if (typeof val === 'object') {\n    const out = {};\n    for (const [k, v] of Object.entries(val)) {\n      out[k] = deepParse(v, depth + 1);\n    }\n    return out;\n  }\n  return val;\n}\n\nconst ROUTE_KEYS = new Set([\n  'route', 'intent', 'category', 'branch', 'agent',\n  'target', 'routedto', 'routed_to', 'department', 'destination', 'channel'\n]);\n\nfunction findRoute(obj, depth = 0) {\n  if (depth > 4 || !obj || typeof obj !== 'object') return '';\n  if (Array.isArray(obj)) {\n    for (const item of obj) {\n      const found = findRoute(item, depth + 1);\n      if (found) return found;\n    }\n    return '';\n  }\n  for (const [k, v] of Object.entries(obj)) {\n    if (ROUTE_KEYS.has(k.toLowerCase()) && typeof v === 'string' && v.trim()) {\n      return v.trim().toLowerCase();\n    }\n  }\n  for (const v of Object.values(obj)) {\n    const found = findRoute(v, depth + 1);\n    if (found) return found;\n  }\n  return '';\n}\n\nreturn outputs.map((outItem) => {\n  const raw = deepParse(outItem.json || {});\n  const payload = raw.body ?? raw.data ?? raw;\n  const actual = (payload && typeof payload === 'object' && !Array.isArray(payload))\n    ? { ...raw, ...payload, ...(payload.data && typeof payload.data === 'object' ? payload.data : {}) }\n    : raw;\n\n  const expected = { ...loopItem, ...stamped };\n  const startedAt = Number(stamped._startedAt ?? loopItem._startedAt ?? now);\n  const latencyMs = Math.max(0, now - startedAt);\n\n  const numericCode = Number(raw.statusCode ?? actual.statusCode ?? actual.status);\n  const actualStatus = Number.isFinite(numericCode)\n    ? numericCode\n    : (String(actual.status).toLowerCase() === 'error' ? 400 : 200);\n  const fullText = JSON.stringify(raw).toLowerCase();\n\n  const expectedStatus = expected.expectedStatus ?? expected['Expected Status'];\n  const statusOk = expectedStatus === undefined || expectedStatus === null || expectedStatus === ''\n    ? true\n    : actualStatus === Number(expectedStatus);\n\n  const expectedRoute = String(\n    expected.expectedRoute ?? expected['Expected Route'] ?? ''\n  ).trim().toLowerCase();\n\n  let actualRoute = findRoute(raw);\n  if (typeof actual.route === 'string' && actual.route.trim()) {\n    actualRoute = actual.route.trim().toLowerCase();\n  }\n  if (!actualRoute && expectedRoute && fullText.includes(`\"${expectedRoute}\"`)) {\n    actualRoute = expectedRoute;\n  }\n  const routeOk = !expectedRoute || actualRoute === expectedRoute;\n\n  const expectedSubstring = String(\n    expected.expectedSubstring ?? expected['Expected Substring'] ?? ''\n  ).trim().toLowerCase();\n  const substringOk = !expectedSubstring || fullText.includes(expectedSubstring);\n\n  const reasons = [];\n  if (!statusOk) {\n    reasons.push(`Status: expected ${expectedStatus}, got ${actualStatus}`);\n  }\n  if (!routeOk) {\n    reasons.push(`Route: expected \"${expectedRoute}\", got \"${actualRoute}\"`);\n  }\n  if (!substringOk) {\n    reasons.push(`Missing substring: \"${expectedSubstring}\"`);\n  }\n\n  const passed = reasons.length === 0;\n  const actualOutput = String(\n    actual.reply ?? actual.answer ?? actual.message ?? actual.output ?? JSON.stringify(actual)\n  );\n\n  return {\n    json: {\n      recordId: expected.recordId ?? expected.record_id ?? expected.id ?? raw.recordId ?? '',\n      testId: expected.testId ?? expected['Test ID'] ?? raw.testId ?? '',\n      result: passed ? 'PASS' : 'FAIL',\n      failureReason: reasons.join(' | '),\n      actualStatus,\n      actualRoute,\n      actualOutput,\n      latencyMs,\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        96
+      ],
+      "id": "e9a431fe-f398-469b-9c98-bf90a59d3006",
+      "name": "Assert & Grade"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        192
+      ],
+      "id": "a2894c4b-9652-4703-8546-11c72ad4ffdd",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://husseini.app.n8n.cloud/webhook/8cdb66f2-8528-4003-b905-64ac2ffb5a74",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.requestBody || $json.payloadJson || $json['Payload JSON'] || $json.fields['Payload JSON'] }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        96
+      ],
+      "id": "050405ac-ac90-4777-abb0-b4a4c26ddb47",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "fOozTvcbLsFSpFDB",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        672,
+        96
+      ],
+      "id": "9f2781d1-b3a5-4e87-a2fd-06e7fee7e29f",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appQP2qmQcdZJAMGD"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tblqqORIdRXnxBIyv"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.recordId }}",
+            "Last Run Status": "={{ $json.result }}",
+            "Failure Reason": "={{ $json.failureReason }}",
+            "Latency (ms)": "={{$json.latencyMs }}",
+            "Actual Output": "={{ $json.actualResponse }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Test ID",
+              "displayName": "Test ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Payload JSON",
+              "displayName": "Payload JSON",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Active",
+              "displayName": "Active",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Last Run Status",
+              "displayName": "Last Run Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "FAIL",
+                  "value": "FAIL"
+                },
+                {
+                  "name": "PASS",
+                  "value": "PASS"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Expected Status",
+              "displayName": "Expected Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Expected Route",
+              "displayName": "Expected Route",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Expected Substring",
+              "displayName": "Expected Substring",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Failure Reason",
+              "displayName": "Failure Reason",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Latency (ms)",
+              "displayName": "Latency (ms)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Actual Output",
+              "displayName": "Actual Output",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        96
+      ],
+      "id": "186786f0-b832-4da6-b5c4-8453068ed667",
+      "name": "Airtable Update1",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "H0WaJynEpyQckvLj",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const startedAt = Date.now();\nreturn $input.all().map((item) => ({\n  json: {\n    ...item.json,\n    _startedAt: startedAt,\n  },\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        96
+      ],
+      "id": "91ca92c7-9412-4744-aacc-18fba0640b67",
+      "name": "Stamp Start"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Prepare Dynamic Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Dynamic Inputs": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assert & Grade": {
+      "main": [
+        [
+          {
+            "node": "Airtable Update1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Assert & Grade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Stamp Start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stamp Start": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "xt1DDX75McJR5JBh",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false,
+    "redactCallerExecutions": true
+  },
+  "versionId": "3c55242a-29d6-405b-80fe-3713140498a7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
+  },
+  "nodeGroups": [],
+  "id": "uuSZKYJCDtCe8MR3",
+  "tags": []
+}
