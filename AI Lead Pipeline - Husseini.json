@@ -48,6 +48,7 @@
       "name": "Check Duplicate Email (Airtable)",
       "alwaysOutputData": true,
       "retryOnFail": true,
+      "waitBetweenTries": 5000,
       "credentials": {
         "airtableTokenApi": {
           "id": "H0WaJynEpyQckvLj",
@@ -141,7 +142,7 @@
       "id": "e035cf24-83f7-4d59-86ec-41202663e535",
       "name": "Create Lead Record (Airtable)",
       "retryOnFail": true,
-      "waitBetweenTries": 2000,
+      "waitBetweenTries": 5000,
       "credentials": {
         "airtableTokenApi": {
           "id": "H0WaJynEpyQckvLj",
@@ -167,7 +168,7 @@
       "id": "d4a64325-0f88-499e-ac59-0d6bd40ced85",
       "name": "Qualify & Score Lead (AI)",
       "retryOnFail": true,
-      "waitBetweenTries": 2000
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -342,7 +343,7 @@
       "id": "56ffe606-5325-4a9b-b1cc-f30e1e198a1f",
       "name": "Update Lead Score (Airtable)",
       "retryOnFail": true,
-      "waitBetweenTries": 2000,
+      "waitBetweenTries": 5000,
       "credentials": {
         "airtableTokenApi": {
           "id": "H0WaJynEpyQckvLj",
@@ -460,7 +461,7 @@
       "name": "Send Polite Follow-Up Email",
       "webhookId": "cac883f7-5f9d-4ffe-9c47-b2cd9a9fff85",
       "retryOnFail": true,
-      "waitBetweenTries": 2000,
+      "waitBetweenTries": 5000,
       "credentials": {
         "gmailOAuth2": {
           "id": "KP3cpgKojsAIagqs",
@@ -488,7 +489,7 @@
       "name": "Send AI Outreach Email",
       "webhookId": "d39e8679-a96a-42aa-a978-4cdbeac5227a",
       "retryOnFail": true,
-      "waitBetweenTries": 2000,
+      "waitBetweenTries": 5000,
       "credentials": {
         "gmailOAuth2": {
           "id": "KP3cpgKojsAIagqs",
@@ -612,7 +613,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const TEST_MODE = false;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\n\nconst leadFields = $('Update Lead Score (Airtable)').first().json.fields;\nconst originalTo = String(leadFields.Email || \"\").trim();\nconst originalSubject = `Quick idea for ${leadFields.Name || \"your team\"}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\./i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: redirect ? SAFE_INBOX : originalTo,\n    sendSubject: redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject,\n  },\n}];"
+        "jsCode": "const TEST_MODE = false;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\n\nconst leadFields = $('Update Lead Score (Airtable)').first().json.fields;\nconst originalTo = String(leadFields.Email || \"\").trim();\nconst originalSubject = `Quick idea for ${leadFields.Name || \"your team\"}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /(@(example|test|acmecorp)\\.)|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: redirect ? SAFE_INBOX : originalTo,\n    sendSubject: redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject,\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -625,7 +626,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const TEST_MODE = false;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\n\nconst originalTo = String($json.fields?.Email || \"\").trim();\nconst originalSubject = `Thanks for reaching out, ${$json.fields?.Name || \"there\"}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\./i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: redirect ? SAFE_INBOX : originalTo,\n    sendSubject: redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject,\n  },\n}];"
+        "jsCode": "const TEST_MODE = false;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\n\nconst originalTo = String($json.fields?.Email || \"\").trim();\nconst originalSubject = `Thanks for reaching out, ${$json.fields?.Name || \"there\"}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /(@(example|test|acmecorp)\\.)|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: redirect ? SAFE_INBOX : originalTo,\n    sendSubject: redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject,\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -829,7 +830,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "8bb2502b-6f88-439c-bd4c-8a2b202a4263",
+  "versionId": "2ec17173-c962-4242-a70f-aa3727d33355",
   "meta": {
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
   },

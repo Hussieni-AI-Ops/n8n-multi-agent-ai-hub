@@ -1,0 +1,747 @@
+{
+  "name": "Smart Invoice Processing & Approval System-Husseini",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Expense & Invoice Submission Portal",
+        "formDescription": "Upload an invoice or receipt (PDF, PNG, or JPG) for automated AI extraction and approval routing",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Submitter Name"
+            },
+            {
+              "fieldLabel": "Submitter Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Department",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Marketing"
+                  },
+                  {
+                    "option": "Operations"
+                  },
+                  {
+                    "option": "Software & IT"
+                  },
+                  {
+                    "option": "Sales"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Invoice File",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        176
+      ],
+      "id": "709c2b10-a489-4e93-b6f5-6ea3d8dd761c",
+      "name": "On form submission",
+      "webhookId": "bd85174e-a428-4c96-a65c-be04ca4e89a4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert financial data extraction assistant. Analyze the uploaded invoice/receipt details below and extract all structured financial fields accurately.\n\nSubmitter: {{ $json[\"Submitter Name\"] }}\nDepartment: {{ $json.Department }}\nFile Name: {{ $json[\"Invoice File\"][0].filename }}\nMIME Type: {{ $json[\"Invoice File\"][0].mimetype }}\n",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "HumanMessagePromptTemplate",
+              "messageType": "imageBinary",
+              "binaryImageDataKey": "Invoice_File"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        176
+      ],
+      "id": "5f4dff64-d29d-4ced-94c4-6377e8a730be",
+      "name": "Basic LLM Chain",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"vendor_name\": { \"type\": [\"string\", \"null\"] },\n    \"invoice_number\": { \"type\": [\"string\", \"null\"] },\n    \"invoice_date\": { \"type\": [\"string\", \"null\"] },\n    \"currency\": { \"type\": [\"string\", \"null\"] },\n    \"subtotal\": { \"type\": [\"number\", \"null\"] },\n    \"tax_amount\": { \"type\": [\"number\", \"null\"] },\n    \"total_amount\": { \"type\": [\"number\", \"null\"] },\n    \"category\": { \"type\": [\"string\", \"null\"] },\n    \"confidence_score\": { \"type\": [\"number\", \"null\"] }\n  }\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        384
+      ],
+      "id": "75c0b706-d266-449c-8961-a0519902019b",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "const form = $('On form submission').first().json;\nconst ai = $input.first().json.output || {};\n\nconst toNum = (val) => {\n  const n = Number(String(val ?? 0).replace(/[^0-9.-]/g, ''));\n  return Number.isFinite(n) ? n : 0;\n};\n\nconst subtotal = toNum(ai.subtotal);\nconst tax = toNum(ai.tax_amount);\nconst total = toNum(ai.total_amount);\nconst confidence = toNum(ai.confidence_score);\n\n// Check math within a 2-cent rounding tolerance\nconst calculatedTotal = Number((subtotal + tax).toFixed(2));\nconst mathDiff = Math.abs(calculatedTotal - total);\nconst mathValid = mathDiff <= 0.02;\n\nconst invoiceNum = String(ai.invoice_number ?? '').trim();\nconst missingInvoiceNum =\n  !invoiceNum ||\n  invoiceNum.toLowerCase() === 'missing' ||\n  invoiceNum.toLowerCase() === 'unknown';\nconst lowConfidence = confidence < 0.80;\n\nlet auditStatus = 'Auto-Approved';\nlet auditNotes = 'All math checks passed and confidence score is high.';\n\nif (!mathValid) {\n  auditStatus = 'Discrepancy Flagged';\n  auditNotes = `Math mismatch: Subtotal (${subtotal}) + Tax (${tax}) = ${calculatedTotal}, but Total is ${total}.`;\n} else if (missingInvoiceNum || lowConfidence) {\n  auditStatus = 'Discrepancy Flagged';\n  auditNotes = missingInvoiceNum\n    ? 'Missing or unreadable invoice number.'\n    : `Low AI extraction confidence (${(confidence * 100).toFixed(0)}%).`;\n} else if (total > 500) {\n  auditStatus = 'Executive Approval Required';\n  auditNotes = `High-value invoice (${ai.currency || 'USD'} ${total.toFixed(2)}) exceeds $500 auto-approval threshold.`;\n}\n\nreturn [{\n  json: {\n    submitted_by: form['Submitter Name'] || 'Unknown',\n    submitter_email: form['Submitter Email'] || '',\n    department: form['Department'] || 'General',\n   vendor_name: String(ai.vendor_name ?? '').trim() || 'Unknown',\n    invoice_number: invoiceNum || 'Missing',\n    invoice_date: String(ai.invoice_date ?? '').trim() || 'Unknown',\n    currency: String(ai.currency ?? '').trim().toUpperCase() || 'USD',\n    subtotal,\n    tax_amount: tax,\n    total_amount: total,\n    category: ai.category || 'Other',\n    confidence_score: confidence,\n    audit_status: auditStatus,\n    audit_notes: auditNotes\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        176
+      ],
+      "id": "ecd9263b-e090-4afa-b02c-fdf107d93318",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "eeS39ZdqsOI9cIh2",
+          "mode": "list",
+          "cachedResultName": "Expenses & Invoices AI",
+          "cachedResultUrl": "/projects/xhI0TNlww2TLOO2F/datatables/eeS39ZdqsOI9cIh2"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "department": "={{ $('Code in JavaScript').item.json.department }}",
+            "vendor_name": "={{ $('Code in JavaScript').item.json.vendor_name }}",
+            "invoice_number": "={{ $('Code in JavaScript').item.json.invoice_number }}",
+            "invoice_date": "={{ $('Code in JavaScript').item.json.invoice_date }}",
+            "currency": "={{ $('Code in JavaScript').item.json.currency }}",
+            "category": "={{ $('Code in JavaScript').item.json.category }}",
+            "audit_status": "={{ $('Code in JavaScript').item.json.audit_status }}",
+            "audit_notes": "={{ $('Code in JavaScript').item.json.audit_notes }}",
+            "subtotal": "={{ $('Code in JavaScript').item.json.subtotal }}",
+            "tax_amount": "={{ $('Code in JavaScript').item.json.tax_amount }}",
+            "total_amount": "={{ $('Code in JavaScript').item.json.total_amount }}",
+            "submitted_by": "={{ $('Code in JavaScript').item.json.submitted_by }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "submitted_by",
+              "displayName": "submitted_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vendor_name",
+              "displayName": "vendor_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_status",
+              "displayName": "audit_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_notes",
+              "displayName": "audit_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "tax_amount",
+              "displayName": "tax_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1248,
+        176
+      ],
+      "id": "5dfe3e71-bd52-4991-90f8-87b53acfe0ea",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.audit_status }}",
+                    "rightValue": "Discrepancy Flagged",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ddf94ef1-1295-4eef-9a06-98a5c6b3e84d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Discrepancy"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7f661c12-ee87-4fb0-be6f-c7fe13d4dc0a",
+                    "leftValue": "={{ $json.audit_status }}",
+                    "rightValue": "Executive Approval Required",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Executive Approval"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "1e30365b-1d64-4965-99d3-9c1165a2650b",
+                    "leftValue": "={{ $json.audit_status }}",
+                    "rightValue": "Auto-Approved",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Auto-Approved"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1472,
+        176
+      ],
+      "id": "92179f31-f34d-4cde-96e5-428cbb60aa72",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "Hussieni.aiops@gmail.com",
+        "subject": "=[ACTION REQUIRED] Invoice Discrepancy Flagged — {{ $json.vendor_name }} ({{ $json.invoice_number }})",
+        "emailType": "text",
+        "message": "=Hello Finance Team,\n\nAn uploaded invoice has been flagged during automated AI audit checks and requires manual review.\n\n• Submitter: {{ $json.submitted_by }} ({{ $json.department }})\n• Vendor: {{ $json.vendor_name }}\n• Invoice #: {{ $json.invoice_number }}\n• Total: {{ $json.currency }} {{ $json.total_amount }}\n• Audit Issue: {{ $json.audit_notes }}\n\nPlease verify the original document in the Expenses & Invoices AI log.\n\nBest regards,\nFinance & Operations Team\nAutomated Expense & Invoice Portal\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1696,
+        0
+      ],
+      "id": "31e85b61-714d-4306-957e-bfc038736b64",
+      "name": "Alert Finance (Discrepancy)",
+      "webhookId": "efc482ad-59e8-4f68-a2e0-a21ad27f93ec",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KP3cpgKojsAIagqs",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "Hussieni.aiops@gmail.com",
+        "subject": "=[APPROVAL NEEDED] High-Value Invoice ({{ $json.currency }} {{ $json.total_amount }}) — {{ $json.vendor_name }}",
+        "emailType": "text",
+        "message": "=Hello Approver,  A high-value invoice exceeding the $500 auto-approval threshold has passed AI math validation and is ready for executive sign-off.  • Submitter: {{ $json.submitted_by }} ({{ $json.department }}) • Vendor: {{ $json.vendor_name }} • Invoice #: {{ $json.invoice_number }} • Date: {{ $json.invoice_date }} • Category: {{ $json.category }} • Subtotal: {{ $json.currency }} {{ $json.subtotal }} • Tax: {{ $json.currency }} {{ $json.tax_amount }} • Total: {{ $json.currency }} {{ $json.total_amount }}\n\nBest regards,\nFinance & Operations Team\nAutomated Expense & Invoice Portal",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "Invoice_File"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        192
+      ],
+      "id": "818c453d-6293-4da3-bb6c-90679b134242",
+      "name": "Request Executive Approval",
+      "webhookId": "31e18fd8-c4b5-4c92-a1b4-5e5570bc635b",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KP3cpgKojsAIagqs",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipient_email }}",
+        "subject": "=Expense Approved: {{ $json.vendor_name }} ({{ $json.currency }} {{ $json.total_amount }})",
+        "emailType": "text",
+        "message": "=Hi {{ $json.submitted_by }},\n\nYour expense submission has been automatically verified and approved!\n\n• Vendor: {{ $json.vendor_name }}\n• Invoice #: {{ $json.invoice_number }}\n• Date: {{ $json.invoice_date }}\n• Category: {{ $json.category }}\n• Total Approved: {{ $json.currency }} {{ $json.total_amount }}\n• Status: {{ $json.audit_status }}\n\nThis expense has been logged automatically for reimbursement/accounting.\n\nBest regards,\nFinance & Operations Team\nAutomated Expense & Invoice Portal\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        384
+      ],
+      "id": "d1c10d90-2ad0-4634-80a4-2502a7157be2",
+      "name": "Auto-Approved",
+      "webhookId": "17bda89e-69ff-45ce-978e-b946ed7819e1",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KP3cpgKojsAIagqs",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        384
+      ],
+      "id": "456da3b2-ebf1-48a6-a9fd-106678d280d5",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "izOqQinkfg7Avema",
+          "name": "OpenAI-Husseini Cloud"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        592
+      ],
+      "id": "b5168b04-b7da-4726-9eb3-fa6ee212f4ca",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "izOqQinkfg7Avema",
+          "name": "OpenAI-Husseini Cloud"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst BLOCKED_DOMAINS = [\"example.com\", \"test.com\", \"acmecorp.com\", \"invalid\"];\n\nconst rawEmail = String(\n  $('On form submission').item.json['Submitter Email'] || \"\"\n).trim().toLowerCase();\n\nconst parts = rawEmail.split(\"@\");\nconst hasValidFormat = parts.length === 2 && parts[1].includes(\".\");\nconst isDummyDomain = hasValidFormat && BLOCKED_DOMAINS.includes(parts[1]);\n\nreturn {\n  json: {\n    ...$json,\n    original_submitter_email: rawEmail,\n    recipient_email: hasValidFormat && !isDummyDomain ? rawEmail : SAFE_INBOX,\n    was_redirected: !hasValidFormat || isDummyDomain,\n  },\n  binary: $binary,\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        384
+      ],
+      "id": "d2a41029-7ed8-40f6-b5c4-04cb99269aec",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "eeS39ZdqsOI9cIh2",
+          "mode": "list",
+          "cachedResultName": "Expenses & Invoices AI",
+          "cachedResultUrl": "/projects/xhI0TNlww2TLOO2F/datatables/eeS39ZdqsOI9cIh2"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "invoice_number",
+              "keyValue": "={{ $json.invoice_number }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        176
+      ],
+      "id": "f816088e-67fd-46c2-b547-147c17952f92",
+      "name": "Get row(s)",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c4014f80-2dd5-460a-b2cd-3d7732529de7",
+              "leftValue": "={{ $json.invoice_number ?? '' }}",
+              "rightValue": "={{ $('Code in JavaScript').item.json.invoice_number }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "c000169b-fdfe-4ffe-9693-db9a5411f498",
+              "leftValue": "={{ $('Code in JavaScript').item.json.invoice_number }}",
+              "rightValue": "Missing",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        176
+      ],
+      "id": "104fb6f1-9c37-43a7-b5ea-898e86f26093",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Alert Finance (Discrepancy)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Request Executive Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Auto-Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "xt1DDX75McJR5JBh",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "72e554b2-2468-48b0-9a1a-9c5694684720",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
+  },
+  "nodeGroups": [],
+  "id": "Y4PxTtis6kqGVr5k",
+  "tags": []
+}
