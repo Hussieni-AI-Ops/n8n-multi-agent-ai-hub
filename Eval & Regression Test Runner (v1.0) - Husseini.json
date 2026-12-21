@@ -7,7 +7,7 @@
       "typeVersion": 1,
       "position": [
         0,
-        0
+        -112
       ],
       "id": "ae57edf8-83e5-40ad-b3c9-0c1f7f4da535",
       "name": "When clicking ‘Execute workflow’"
@@ -32,7 +32,7 @@
       "typeVersion": 2.2,
       "position": [
         224,
-        96
+        -16
       ],
       "id": "134af55f-392c-4876-8928-257c8ff839fe",
       "name": "Search records",
@@ -47,13 +47,13 @@
     },
     {
       "parameters": {
-        "jsCode": "const runStamp = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;\nreturn $input.all().map((item) => {\n  const row = item.json || {};\n  const fields = row.fields || {};\n  const rawPayload = String(\n    fields['Payload JSON'] ?? row['Payload JSON'] ?? row.payloadJson ?? row.requestBody ?? '{}'\n  );\n  const updatedPayload = rawPayload\n    .replace(/\\{\\{timestamp\\}\\}/gi, runStamp)\n    .replace(/lead\\+[0-9-]+@/gi, `lead+${runStamp}@`);\n\n  let parsed = {};\n  try {\n    parsed = JSON.parse(updatedPayload);\n  } catch {\n    parsed = {};\n  }\n  const safeJson = JSON.stringify(parsed);\n\n  return {\n    json: {\n      ...row,\n      fields: {\n        ...fields,\n        'Payload JSON': safeJson,\n      },\n      'Payload JSON': safeJson,\n      payloadJson: safeJson,\n      requestBody: safeJson,\n      payload: parsed,\n      body: parsed,\n    },\n  };\n});"
+        "jsCode": "const runStamp = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;\nreturn $input.all().map((item) => {\n  const row = item.json || {};\n  const fields = row.fields || {};\n  const rawPayload = String(\n    fields['Payload JSON'] ?? row['Payload JSON'] ?? row.payloadJson ?? row.requestBody ?? '{}'\n  );\n  const updatedPayload = rawPayload\n    .replace(/\\{\\{timestamp\\}\\}/gi, runStamp)\n    .replace(/lead\\+[0-9-]+@/gi, `lead+${runStamp}@`);\n\n  let parsed = {};\nlet safeJson = updatedPayload;\ntry {\n  parsed = JSON.parse(updatedPayload);\n  safeJson = JSON.stringify(parsed);\n} catch {\n  parsed = {};\n}\n\n  return {\n    json: {\n      ...row,\n      fields: {\n        ...fields,\n        'Payload JSON': safeJson,\n      },\n      'Payload JSON': safeJson,\n      payloadJson: safeJson,\n      requestBody: safeJson,\n      payload: parsed,\n      body: parsed,\n    },\n  };\n});"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         448,
-        96
+        -16
       ],
       "id": "ab3e1ade-abbd-4baa-b2eb-93c82fe4fd55",
       "name": "Prepare Dynamic Inputs"
@@ -65,8 +65,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1344,
-        96
+        1568,
+        -16
       ],
       "id": "e9a431fe-f398-469b-9c98-bf90a59d3006",
       "name": "Assert & Grade"
@@ -89,7 +89,7 @@
       "typeVersion": 1.4,
       "position": [
         0,
-        192
+        80
       ],
       "id": "a2894c4b-9652-4703-8546-11c72ad4ffdd",
       "name": "Schedule Trigger"
@@ -101,8 +101,9 @@
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ $json.requestBody || $json.payloadJson || $json['Payload JSON'] || $json.fields['Payload JSON'] }}",
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.requestBody }}",
         "options": {
           "response": {
             "response": {
@@ -115,8 +116,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1120,
-        96
+        1344,
+        80
       ],
       "id": "050405ac-ac90-4777-abb0-b4a4c26ddb47",
       "name": "HTTP Request",
@@ -137,7 +138,7 @@
       "typeVersion": 3,
       "position": [
         672,
-        96
+        -16
       ],
       "id": "9f2781d1-b3a5-4e87-a2fd-06e7fee7e29f",
       "name": "Loop Over Items"
@@ -307,8 +308,8 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        1568,
-        96
+        1792,
+        -16
       ],
       "id": "186786f0-b832-4da6-b5c4-8453068ed667",
       "name": "Airtable Update1",
@@ -329,10 +330,81 @@
       "typeVersion": 2,
       "position": [
         896,
-        96
+        -16
       ],
       "id": "91ca92c7-9412-4744-aacc-18fba0640b67",
       "name": "Stamp Start"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3507c205-fded-4523-875d-3de924fd64a7",
+              "leftValue": "={{ $json.fields['Test ID'] }}",
+              "rightValue": "TC-07-AUTH-INVALID",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        -16
+      ],
+      "id": "75668584-9dbb-4629-9bac-669e81b8abbc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://husseini.app.n8n.cloud/webhook/8cdb66f2-8528-4003-b905-64ac2ffb5a74",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "invalid-eval-key"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.requestBody }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        -112
+      ],
+      "id": "2fd85b79-d088-4df9-8526-f8a8799021a3",
+      "name": "HTTP Request(Bad Auth)",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
     }
   ],
   "pinData": {},
@@ -424,7 +496,36 @@
       "main": [
         [
           {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request(Bad Auth)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request(Bad Auth)": {
+      "main": [
+        [
+          {
+            "node": "Assert & Grade",
             "type": "main",
             "index": 0
           }
@@ -439,11 +540,9 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "xt1DDX75McJR5JBh",
     "callerPolicy": "workflowsFromSameOwner",
-    "executionTimeout": -1,
-    "availableInMCP": false,
-    "redactCallerExecutions": true
+    "availableInMCP": false
   },
-  "versionId": "3c55242a-29d6-405b-80fe-3713140498a7",
+  "versionId": "ddb3bcab-3155-4294-85ad-91125c7425ba",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
