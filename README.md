@@ -94,7 +94,9 @@ Public intake forms do not require `x-api-key`:
 - **AI Lead Pipeline (`skfakNpWw67vLO4P`)**: `.test` domain redirect to `hussieni.aiops@gmail.com` on both gate nodes and `3 x 5000 ms` retries.
 - **AI Meeting Notes (`WWMCTcKYANOnPQv3`)**: `3 x 5000 ms` retries (`Execute Once` off on `Insert row`, on for `Send a message`).
 - **AI Customer Support & Order Ops Agent (`QxFpQull7UWVObsC`)**: `3 x 5000 ms` retries (`On Error: Stop Workflow`) on the AI Agent, `Get row(s)`, `Log Escalation Ticket`, and `Email Support Escalation Alert`; `order_id` + `reason` duplicate-escalation guard (`Escalations` `Get row(s)` with `Always Output Data: ON` + `OR` `If` check routing duplicates straight to `Respond Escalated`).
-- All 4 link to `Global Error Alert Handler-Husseini`.
+- **Multi-Agent Front-Door Router (`QGbIK5VyPo9K1dS6`)**: `3 x 5000 ms` retries on `Classify Intent`, `Log Router Trace` (`On Error: Continue`), `Call Sales Agent`, `Call Support Agent`, and `Call RAG Knowledge Agent` (`On Error: Stop Workflow`).
+- All 5 link to `Global Error Alert Handler-Husseini`.
+
 
 
 ## Optional v1.1 Upgrades
