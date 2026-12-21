@@ -99,6 +99,8 @@ Public intake forms do not require `x-api-key`:
 - **Eval & Regression Test Runner (v1.0) (`uuSZKYJCDtCe8MR3`)**: Kept manual-only; `3 x 5000 ms` retries (`On Error: Stop Workflow`) on `Search records`, `HTTP Request` (saved `Header Auth account`), and `Airtable Update1`.
 - **Global Error Alert Handler (`xt1DDX75McJR5JBh`)**: `3 x 5000 ms` retries with `On Error: Continue` on `Send a message` (Gmail) and `Send a text message` (Telegram) so a Gmail outage never blocks Telegram alerts.
 - All 7 link to `Global Error Alert Handler-Husseini`.
+- - Post-hardening manual regression run (`2026-12-21`): `6/6 PASS` (`TC-01-VALIDATION` through `TC-06-SALES-NEW`, `59,265 ms` total latency); synthetic rows cleared from `Escalations`.
+
 
 
 
