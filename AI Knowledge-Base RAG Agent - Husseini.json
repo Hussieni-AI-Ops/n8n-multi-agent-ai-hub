@@ -206,7 +206,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={\n  \"status\": \"success\",\n  \"agent\": \"knowledge_base_rag\",\n  \"answer\": {{ JSON.stringify($json.answer) }}\n}\n",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"agent\": \"knowledge_base_rag\",\n  \"answer\": {{ JSON.stringify($json.output ?? $json.answer ?? \"\") }}\n}\n",
         "options": {}
       },
       "type": "n8n-nodes-base.respondToWebhook",
@@ -416,7 +416,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "28778f7c-4848-4860-a818-903c8c52cad6",
+  "versionId": "73ee3dda-140a-4772-a11d-d0790c84c948",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
