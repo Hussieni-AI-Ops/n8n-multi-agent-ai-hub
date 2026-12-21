@@ -70,10 +70,9 @@ Public intake forms do not require `x-api-key`:
 
 - **Smart Invoice Processing & Approval:** https://husseini.app.n8n.cloud/form/bd85174e-a428-4c96-a65c-be04ca4e89a4
  - **AI Meeting Notes & Action-Item Extractor:** https://husseini.app.n8n.cloud/form/abe74bf3-ead6-41bf-868d-5130921e12f5
-
--
 - **Knowledge-Base FAQ PDF Upload:** https://husseini.app.n8n.cloud/form/f096c867-f955-4d07-acce-cdbe133b6697
--
+-- **Knowledge-Base RAG Query Webhook (`POST`, requires `x-api-key` header):** https://husseini.app.n8n.cloud/webhook/b9b7f5f6-e88a-42d6-9489-9f1dd32af898
+
 | Workflow | Exported File | ID / Role |
 | :--- | :--- | :--- |
 | Multi-Agent Front-Door Router - Husseini | `Multi-Agent Front-Door Router - Husseini_115854.json` | `QGbIK5VyPo9K1dS6` — Unified intent router & response normalizer |
