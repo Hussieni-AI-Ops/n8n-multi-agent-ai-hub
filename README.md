@@ -84,7 +84,7 @@ Public intake forms do not require `x-api-key`:
 | Smart Invoice Processing & Approval | `Smart Invoice Processing & Approval System-Hussieni.json` | `Y4PxTtis6kqGVr5k` | Invoice/receipt extraction & approval routing |
 | AI Meeting Notes & Action-Item Extractor | `AI Meeting Notes & Action-Item Extractor-Husseini.json` | `WWMCTcKYANOnPQv3` | Meeting notes to structured action items |
 | AI Knowledge-Base RAG Agent - Husseini | `AI Knowledge-Base RAG Agent - Husseini_115817.json` | Supabase `pgvector` retrieval (`documents` / `match_documents`) |
-| AI Customer Support & Order Ops Agent - Husseini | `AI Customer Support & Order Ops Agent - Husseini_115759.json` | Downstream handler for `support` / `support_ops_agent` |
+| AI Customer Support & Order Ops Agent - Husseini | `AI Customer Support & Order Ops Agent - Husseini.json` | Downstream handler for `support` / `support_ops_agent` |
 | AI Lead Pipeline - Husseini | `AI Lead Pipeline - Husseini.json` | Downstream handler for `sales` / `sales_lead_agent` |
 
 
@@ -93,7 +93,9 @@ Public intake forms do not require `x-api-key`:
 - **Smart Invoice (`Y4PxTtis6kqGVr5k`)**: Safe number/string parsing, `invoice_number` duplicate guard, and `3 x 5000 ms` retries.
 - **AI Lead Pipeline (`skfakNpWw67vLO4P`)**: `.test` domain redirect to `hussieni.aiops@gmail.com` on both gate nodes and `3 x 5000 ms` retries.
 - **AI Meeting Notes (`WWMCTcKYANOnPQv3`)**: `3 x 5000 ms` retries (`Execute Once` off on `Insert row`, on for `Send a message`).
-- All 3 link to `Global Error Alert Handler-Husseini`.
+- **AI Customer Support & Order Ops Agent (`QxFpQull7UWVObsC`)**: `3 x 5000 ms` retries (`On Error: Stop Workflow`) on the AI Agent, `Get row(s)`, `Log Escalation Ticket`, and `Email Support Escalation Alert`; `order_id` + `reason` duplicate-escalation guard (`Escalations` `Get row(s)` with `Always Output Data: ON` + `OR` `If` check routing duplicates straight to `Respond Escalated`).
+- All 4 link to `Global Error Alert Handler-Husseini`.
+
 
 ## Optional v1.1 Upgrades
 
