@@ -10,7 +10,7 @@
       "type": "n8n-nodes-base.httpRequestTool",
       "typeVersion": 4.5,
       "position": [
-        1040,
+        1136,
         480
       ],
       "id": "04e43d6b-697e-4cc0-abf1-68eb120077c9",
@@ -33,7 +33,7 @@
           "cachedResultName": "Client Leads",
           "cachedResultUrl": "https://airtable.com/appQP2qmQcdZJAMGD/tblLEXylGvMFSwADi"
         },
-        "filterByFormula": "=LOWER({Email}) = LOWER(\"{{ $('Lead Intake Webhook').item.json.body.email }}\")",
+        "filterByFormula": "=LOWER({Email}) = LOWER(\"{{ $('Normalize Lead Input').first().json.body.email }}\")",
         "returnAll": false,
         "limit": 1,
         "options": {}
@@ -41,7 +41,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        224,
+        320,
         352
       ],
       "id": "cc3a0bdb-9e8f-4bfd-8eb7-b4ddd2a77ce7",
@@ -76,10 +76,10 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "Name": "={{ $('Lead Intake Webhook').item.json.body.name }}",
-            "Email": "={{ $('Lead Intake Webhook').item.json.body.email }}",
-            "Website": "={{ $('Lead Intake Webhook').item.json.body.company_website }}",
-            "Message": "={{ $('Lead Intake Webhook').item.json.body.message }}"
+            "Name": "={{ $('Normalize Lead Input').first().json.body.name }}",
+            "Email": "={{ $('Normalize Lead Input').first().json.body.email }}",
+            "Website": "={{ $('Normalize Lead Input').first().json.body.company_website }}",
+            "Message": "={{ $('Normalize Lead Input').first().json.body.message }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -136,7 +136,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        672,
+        768,
         256
       ],
       "id": "e035cf24-83f7-4d59-86ec-41202663e535",
@@ -153,7 +153,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Lead Name: {{ $('Lead Intake Webhook').item.json.body.name }}\nEmail: {{ $('Lead Intake Webhook').item.json.body.email }}\nCompany: {{ $('Lead Intake Webhook').item.json.body.company || $('Lead Intake Webhook').item.json.body.company_name || 'Not provided' }}\nCompany Website: {{ $('Lead Intake Webhook').item.json.body.website || $('Lead Intake Webhook').item.json.body.company_website || 'Not provided' }}\nMessage: {{ $('Lead Intake Webhook').item.json.body.message }}\n",
+        "text": "=Lead Name: {{ $('Normalize Lead Input').first().json.body.name }}\nEmail: {{ $('Normalize Lead Input').first().json.body.email }}\nCompany: {{ $('Normalize Lead Input').first().json.body.company || $('Normalize Lead Input').first().json.body.company_name || '' }}\nCompany Website: {{ $('Normalize Lead Input').first().json.body.company_website || '' }}\nMessage: {{ $('Normalize Lead Input').first().json.body.message || '' }}",
         "hasOutputParser": true,
         "options": {
           "systemMessage": "You are a senior B2B sales qualification analyst. Always call the read_website tool using the lead's Company Website URL before scoring. Score the lead from 1 to 100 based on company legitimacy, B2B fit, and automation intent. Set status to \"Hot\" if lead_score >= 75, \"Warm\" if 45-74, or \"Cold\" if < 45. Write a concise 2-sentence company_summary. Also write a warm, concise 3-sentence custom_email_body addressed to the lead's first name that references a specific detail from their website and invites them to book a 15-minute call at https://cal.com/khalid-alamin-s13whg/15min. Sign off as Khalid.\n\n"
@@ -162,7 +162,7 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        960,
+        1056,
         256
       ],
       "id": "d4a64325-0f88-499e-ac59-0d6bd40ced85",
@@ -185,7 +185,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        912,
+        1008,
         480
       ],
       "id": "599a35f9-6863-456e-a0e5-93d78c54adcd",
@@ -199,12 +199,13 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"lead_score\": 85,\n  \"status\": \"Hot\",\n  \"company_summary\": \"TechCorp is a B2B SaaS company building workflow tools. Strong fit for inbound lead automation.\",\n  \"custom_email_body\": \"Hi Omar,\\n\\nI checked out Zapier's platform and love how you're scaling workflow automation. Based on your note about automating inbound lead qualification, I'd love to show you a tailored setup.\\n\\nBook a quick 15-min call here: https://cal.com\"\n}\n\n"
+        "jsonSchemaExample": "{\n  \"lead_score\": 85,\n  \"status\": \"Hot\",\n  \"company_summary\": \"TechCorp is a B2B SaaS company building workflow tools. Strong fit for inbound lead automation.\",\n  \"custom_email_body\": \"Hi Omar,\\n\\nI checked out Zapier's platform and love how you're scaling workflow automation. Based on your note about automating inbound lead qualification, I'd love to show you a tailored setup.\\n\\nBook a quick 15-min call here: https://cal.com\"\n}\n\n",
+        "autoFix": true
       },
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        1168,
+        1264,
         480
       ],
       "id": "fa9b1a31-b33f-4498-a58f-05d153dfaab0",
@@ -337,7 +338,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        1360,
+        1456,
         256
       ],
       "id": "56ffe606-5325-4a9b-b1cc-f30e1e198a1f",
@@ -412,7 +413,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        1584,
+        1680,
         64
       ],
       "id": "283df422-9560-4e92-9b65-7658cad7421b",
@@ -427,7 +428,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1808,
+        1904,
         0
       ],
       "id": "062f7a79-d0e1-462b-a373-a7c3cb3f8299",
@@ -454,7 +455,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2032,
+        2128,
         288
       ],
       "id": "dcdd862f-5f2a-487e-8b76-dc1d28d02f4d",
@@ -482,7 +483,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2480,
+        2576,
         80
       ],
       "id": "5fb61880-d882-427d-a70a-0cdbcddfee89",
@@ -508,7 +509,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2032,
+        2128,
         0
       ],
       "id": "c66cdb7b-6761-42f6-839a-355241732d1b",
@@ -534,8 +535,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.3,
       "position": [
-        0,
-        352
+        -128,
+        448
       ],
       "id": "05ed886f-68b0-4e20-8a14-d5c3d4155746",
       "name": "Lead Intake Webhook",
@@ -575,7 +576,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        448,
+        544,
         352
       ],
       "id": "2266128a-968f-4c5e-aeab-2b8a0cff53d0",
@@ -590,7 +591,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1584,
+        1680,
         288
       ],
       "id": "e54f22a5-9fda-46ae-8bec-dc5471c24741",
@@ -605,7 +606,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        672,
+        768,
         448
       ],
       "id": "a046885f-a845-4235-ad3f-b08051fd1a29",
@@ -618,7 +619,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2256,
+        2352,
         0
       ],
       "id": "511541e7-ab27-4df4-a055-ccc00e49e810",
@@ -631,11 +632,75 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1808,
+        1904,
         288
       ],
       "id": "bc4a4239-6152-457f-bcd8-0e42bb6d2b9a",
       "name": "Test Mode Gate - Polite"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        256
+      ],
+      "id": "65500f03-5780-4ba9-b840-b7e40b50b6bb",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3e9ba883-b7c3-4056-8d8f-f4eab73a54d5",
+              "name": "body",
+              "value": "={{ $json.body ?? $json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        96,
+        352
+      ],
+      "id": "9b069e81-5d85-4476-8ffa-538f903ab733",
+      "name": "Normalize Lead Input"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1200,
+        688
+      ],
+      "id": "5bf72006-c14e-4405-81c0-c199de6c92df",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "izOqQinkfg7Avema",
+          "name": "OpenAI-Husseini Cloud"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -773,7 +838,7 @@
       "main": [
         [
           {
-            "node": "Check Duplicate Email (Airtable)",
+            "node": "Normalize Lead Input",
             "type": "main",
             "index": 0
           }
@@ -819,6 +884,39 @@
           }
         ]
       ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lead Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lead Input": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate Email (Airtable)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Parse Lead Score JSON",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -830,8 +928,9 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "2ec17173-c962-4242-a70f-aa3727d33355",
+  "versionId": "e8e32f83-a714-479a-a5dd-6fac389439b0",
   "meta": {
+    "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
   },
   "nodeGroups": [],

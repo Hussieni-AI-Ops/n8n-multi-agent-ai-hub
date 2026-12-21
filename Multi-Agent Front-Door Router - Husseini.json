@@ -14,72 +14,12 @@
       "typeVersion": 3.1,
       "position": [
         896,
-        128
+        160
       ],
       "id": "5202b4eb-4932-4845-8c11-972e0b54122d",
       "name": "Classify Intent",
       "retryOnFail": true,
       "waitBetweenTries": 5000
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Config').item.json.base_url }}{{ $('Config').item.json.sales_webhook_path }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($('Front-Door Intake Webhook').first().json.body) }}\n",
-        "options": {
-          "timeout": 45000
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        1472,
-        0
-      ],
-      "id": "cc0a5408-0d15-4fb5-bc53-84c6ad21f329",
-      "name": "Call Sales Agent",
-      "retryOnFail": true,
-      "waitBetweenTries": 5000,
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "fOozTvcbLsFSpFDB",
-          "name": "Header Auth account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Config').item.json.base_url }}{{ $('Config').item.json.support_webhook_path }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"message\": \"{{ $('Front-Door Intake Webhook').item.json.body.message }}\",\n  \"email\": \"{{ $('Front-Door Intake Webhook').item.json.body.email || ($('Front-Door Intake Webhook').item.json.body.message.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/) || ['sarah.connor@example.com'])[0] }}\",\n  \"sessionId\": \"{{ $('Front-Door Intake Webhook').item.json.body.sessionId || 'router-' + $execution.id }}\"\n}\n\n",
-        "options": {
-          "timeout": 45000
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        1696,
-        192
-      ],
-      "id": "9ecf38a8-dcff-4c4a-8418-7df7ee35094d",
-      "name": "Call Support Agent",
-      "retryOnFail": true,
-      "waitBetweenTries": 5000,
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "fOozTvcbLsFSpFDB",
-          "name": "Header Auth account"
-        }
-      }
     },
     {
       "parameters": {
@@ -188,7 +128,7 @@
       "typeVersion": 2.2,
       "position": [
         1248,
-        16
+        48
       ],
       "id": "dda51104-de25-4957-a6cf-41e42415b096",
       "name": "Log Router Trace",
@@ -216,7 +156,7 @@
       "typeVersion": 2.3,
       "position": [
         224,
-        320
+        352
       ],
       "id": "d7b896cf-3554-44a0-a8d6-8ec82189ee3f",
       "name": "Front-Door Intake Webhook",
@@ -245,7 +185,7 @@
       "typeVersion": 1.3,
       "position": [
         912,
-        368
+        384
       ],
       "id": "957ff9e1-528d-4bbe-8097-135adf26c877",
       "name": "GPT Intent Classifier",
@@ -264,7 +204,7 @@
       "typeVersion": 1.3,
       "position": [
         1040,
-        368
+        384
       ],
       "id": "e51dcfe2-9ea6-4c20-8acf-e105fddd256b",
       "name": "Parse Intent JSON"
@@ -356,7 +296,7 @@
       "typeVersion": 3.5,
       "position": [
         1248,
-        208
+        240
       ],
       "id": "b20aa4a6-5a16-4d72-9b43-b02c19c22ea9",
       "name": "Route by Intent"
@@ -369,7 +309,7 @@
       "typeVersion": 1.5,
       "position": [
         2144,
-        224
+        208
       ],
       "id": "74dfe7c9-492b-4ef3-b973-540a8cb36b15",
       "name": "Return Routed Response"
@@ -384,7 +324,7 @@
       "typeVersion": 2.3,
       "position": [
         0,
-        704
+        784
       ],
       "id": "dd4fa6c9-8f7e-4b61-aae3-6a726f8c437b",
       "name": "Health Check Webhook",
@@ -400,7 +340,7 @@
       "typeVersion": 1.5,
       "position": [
         224,
-        704
+        784
       ],
       "id": "90ff0dcf-3357-4e8c-b9ef-02a08e011bfa",
       "name": "Return Health Status"
@@ -434,7 +374,7 @@
       "typeVersion": 2.4,
       "position": [
         448,
-        224
+        256
       ],
       "id": "c7599641-5cb8-4ab4-b417-210afefe6661",
       "name": "If"
@@ -451,7 +391,7 @@
       "typeVersion": 1.5,
       "position": [
         672,
-        320
+        352
       ],
       "id": "73b0dbb5-ea33-4be2-ac34-e485f375aaf4",
       "name": "Return 400 Bad Request"
@@ -468,40 +408,10 @@
       "typeVersion": 1.5,
       "position": [
         1472,
-        480
+        560
       ],
       "id": "428c5805-a974-4f87-aa78-dc0833bfc754",
       "name": "Return General Triage Response"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "={{ $('Config').item.json.base_url }}{{ $('Config').item.json.rag_webhook_path }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"message\": \"{{ $('Front-Door Intake Webhook').item.json.body.message || $('Front-Door Intake Webhook').item.json.body.query }}\"\n}\n",
-        "options": {
-          "timeout": 45000
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        1696,
-        416
-      ],
-      "id": "c00bc64a-eefe-4d3d-9098-a7c4da88e3d6",
-      "name": "Call RAG Knowledge Agent",
-      "retryOnFail": true,
-      "waitBetweenTries": 5000,
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "fOozTvcbLsFSpFDB",
-          "name": "Header Auth account"
-        }
-      }
     },
     {
       "parameters": {
@@ -511,7 +421,7 @@
       "typeVersion": 1.3,
       "position": [
         0,
-        128
+        160
       ],
       "id": "10a7fc75-13a6-400c-8b89-ee1ded9a6331",
       "name": "When Executed by Another Workflow"
@@ -534,7 +444,7 @@
       "typeVersion": 3.5,
       "position": [
         224,
-        128
+        160
       ],
       "id": "bcdf91aa-2589-4b49-a311-8d30e4ab2731",
       "name": "Edit Fields"
@@ -641,8 +551,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1920,
-        416
+        1744,
+        448
       ],
       "id": "73983002-a34c-4be3-a35f-3dc6becec19d",
       "name": "Edit Fields3"
@@ -703,10 +613,94 @@
       "typeVersion": 3.5,
       "position": [
         672,
-        128
+        160
       ],
       "id": "8959a625-0405-42bc-b62d-d33d30fce9f7",
       "name": "Config"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "skfakNpWw67vLO4P",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/skfakNpWw67vLO4P",
+          "cachedResultName": "AI Lead Pipeline - Husseini"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1472,
+        0
+      ],
+      "id": "271ef778-e52f-48ad-a054-b5b8f4b8f813",
+      "name": "Call Sales Agent"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "QxFpQuIl7UWVObsC",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/QxFpQuIl7UWVObsC",
+          "cachedResultName": "AI Customer Support & Order Ops Agent - Husseini"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1696,
+        192
+      ],
+      "id": "0bb39316-6ea9-4487-ab9f-2af0ab9ad88a",
+      "name": "Call Support Agent"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "cGjKhbcEY8XdQHmv",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/cGjKhbcEY8XdQHmv",
+          "cachedResultName": "AI Knowledge-Base RAG Agent - Husseini"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1488,
+        368
+      ],
+      "id": "f6ef1a36-fde7-45fc-9d87-8fa44e3684c6",
+      "name": "Call RAG Knowledge Agent"
     }
   ],
   "pinData": {},
@@ -721,28 +715,6 @@
           },
           {
             "node": "Route by Intent",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Call Sales Agent": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Call Support Agent": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields2",
             "type": "main",
             "index": 0
           }
@@ -847,17 +819,6 @@
       "main": [
         [
           {
-            "node": "Call RAG Knowledge Agent",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Call RAG Knowledge Agent": {
-      "main": [
-        [
-          {
             "node": "Edit Fields3",
             "type": "main",
             "index": 0
@@ -941,6 +902,39 @@
           }
         ]
       ]
+    },
+    "Call Sales Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Support Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call RAG Knowledge Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -952,7 +946,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "40f56c38-d7db-49dd-b348-b77a4bfb9603",
+  "versionId": "dec3894b-bf4e-4f04-b124-1fcad089ecec",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"

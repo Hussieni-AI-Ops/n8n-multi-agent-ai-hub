@@ -75,7 +75,7 @@
       "typeVersion": 2.3,
       "position": [
         -128,
-        784
+        880
       ],
       "id": "3d094100-f281-4a9b-bbe7-cbceb2892d01",
       "name": "RAG Query Webhook",
@@ -99,7 +99,7 @@
           "conditions": [
             {
               "id": "214faa4b-0434-49f0-9723-e4543987c5dc",
-              "leftValue": "={{ ($json.body.message || $json.body.query || '').trim() }}",
+              "leftValue": "={{ ($json.body?.message || $json.body?.query || $json.message || $json.query || '').trim() }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
@@ -141,7 +141,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "={{ $json.body.message || $json.body.query }}",
+        "text": "={{ $json.body?.message || $json.body?.query || $json.message || $json.query || '' }}",
         "options": {
           "systemMessage": "You are an accurate, helpful Company Knowledge-Base Assistant.\nALWAYS call the company_knowledge_base tool first on EVERY user message before responding—even if the user asks a general question like \"summarize the document\" or doesn't name a specific file.\nBase your answer strictly on the retrieved documents. If the tool returns no matching content, clearly state that no matching information was found in the current knowledge base.\nKeep answers concise, clear, and polite.\n\n"
         }
@@ -206,7 +206,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={\n  \"status\": \"success\",\n  \"agent\": \"knowledge_base_rag\",\n  \"answer\": {{ JSON.stringify($json.output) }}\n}\n",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"agent\": \"knowledge_base_rag\",\n  \"answer\": {{ JSON.stringify($json.answer) }}\n}\n",
         "options": {}
       },
       "type": "n8n-nodes-base.respondToWebhook",
@@ -272,6 +272,19 @@
           "name": "Supabase account"
         }
       }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        688
+      ],
+      "id": "16917c4a-f82a-4786-b61d-c7a11e268433",
+      "name": "When Executed by Another Workflow"
     }
   ],
   "pinData": {},
@@ -381,6 +394,17 @@
           }
         ]
       ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Validate Query Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -392,7 +416,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "7aa60900-c345-44f2-9656-e0aa013322d4",
+  "versionId": "28778f7c-4848-4860-a818-903c8c52cad6",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"

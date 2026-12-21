@@ -29,8 +29,8 @@
       "type": "n8n-nodes-base.dataTableTool",
       "typeVersion": 1.1,
       "position": [
-        712,
-        296
+        800,
+        304
       ],
       "id": "bb554d3f-91f4-47fa-b6a7-ede94a7f9ef3",
       "name": "lookup_order"
@@ -73,7 +73,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        224,
+        304,
         320
       ],
       "id": "29bd2e89-4bea-426c-8959-3894405ebcfe",
@@ -90,7 +90,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        640,
+        720,
         464
       ],
       "id": "6b63bee2-8927-4261-9d24-936ef1f57e7c",
@@ -124,7 +124,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        1040,
+        1120,
         176
       ],
       "id": "3d1bd600-a39d-4796-afe5-c40f9c41f9ca",
@@ -139,7 +139,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2160,
+        2240,
         80
       ],
       "id": "f50d19b3-ab9f-4fec-90c7-a9cc98dcff7c",
@@ -157,7 +157,7 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        576,
+        656,
         64
       ],
       "id": "7e4bac37-56e4-4809-bdad-77e440a4d783",
@@ -233,7 +233,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1712,
+        1792,
         0
       ],
       "id": "ef61583d-a4b4-4878-8aab-afb000236285",
@@ -252,7 +252,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        1936,
+        2016,
         0
       ],
       "id": "5c13b41b-23ef-47f4-861a-144e8659057b",
@@ -274,7 +274,7 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.3,
       "position": [
-        0,
+        -144,
         224
       ],
       "id": "d6252665-d5a9-4277-8a87-f8080a933a02",
@@ -295,8 +295,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        456,
-        296
+        544,
+        304
       ],
       "id": "4d2daebf-0f80-450c-b0a9-1b8e0db6ac9a",
       "name": "GPT Support Model",
@@ -316,8 +316,8 @@
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.4,
       "position": [
-        584,
-        296
+        672,
+        304
       ],
       "id": "cc473bae-bf25-4988-804c-834fcd6c97f3",
       "name": "Session Chat Memory"
@@ -329,8 +329,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        840,
-        296
+        928,
+        304
       ],
       "id": "20d516b5-86b5-403e-9618-f7587c8f75c9",
       "name": "Parse Support Response JSON"
@@ -344,7 +344,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1264,
+        1344,
         272
       ],
       "id": "1d790e86-ab89-44cd-ade3-198ee0772ee9",
@@ -363,7 +363,7 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.3,
       "position": [
-        0,
+        -144,
         416
       ],
       "id": "12cbbc82-764b-43c5-85f7-92b56311d2a1",
@@ -403,7 +403,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1264,
+        1344,
         80
       ],
       "id": "e98a9703-5e9b-4de9-92d3-495e1288302a",
@@ -458,11 +458,34 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        1488,
+        1568,
         80
       ],
       "id": "3b58c4a2-96b7-4c68-8eba-5c8a07dcc06e",
       "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "292d4fdd-1536-4528-919d-a883bb4d0be0",
+              "name": "body",
+              "value": "={{ $json.body ?? $json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        80,
+        320
+      ],
+      "id": "a8099566-7d7b-44ce-a023-6b44781a9714",
+      "name": "Normalize Support Input"
     }
   ],
   "pinData": {},
@@ -551,7 +574,7 @@
       "main": [
         [
           {
-            "node": "Validate Input",
+            "node": "Normalize Support Input",
             "type": "main",
             "index": 0
           }
@@ -595,7 +618,7 @@
       "main": [
         [
           {
-            "node": "Validate Input",
+            "node": "Normalize Support Input",
             "type": "main",
             "index": 0
           }
@@ -630,6 +653,17 @@
           }
         ]
       ]
+    },
+    "Normalize Support Input": {
+      "main": [
+        [
+          {
+            "node": "Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -641,7 +675,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "b3bf3b1f-e99e-4c77-bdb5-f96a8d6878e9",
+  "versionId": "809186e8-c0e0-473d-9904-229b69db7da1",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
