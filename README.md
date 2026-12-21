@@ -86,6 +86,15 @@ Public intake forms do not require `x-api-key`:
 | AI Knowledge-Base RAG Agent - Husseini | `AI Knowledge-Base RAG Agent - Husseini_115817.json` | Supabase `pgvector` retrieval (`documents` / `match_documents`) |
 | AI Customer Support & Order Ops Agent - Husseini | `AI Customer Support & Order Ops Agent - Husseini_115759.json` | Downstream handler for `support` / `support_ops_agent` |
 | AI Lead Pipeline - Husseini | `AI Lead Pipeline - Husseini.json` | Downstream handler for `sales` / `sales_lead_agent` |
+
+
+### Hardening Updates (2026-12-21)
+
+- **Smart Invoice (`Y4PxTtis6kqGVr5k`)**: Safe number/string parsing, `invoice_number` duplicate guard, and `3 x 5000 ms` retries.
+- **AI Lead Pipeline (`skfakNpWw67vLO4P`)**: `.test` domain redirect to `hussieni.aiops@gmail.com` on both gate nodes and `3 x 5000 ms` retries.
+- **AI Meeting Notes (`WWMCTcKYANOnPQv3`)**: `3 x 5000 ms` retries (`Execute Once` off on `Insert row`, on for `Send a message`).
+- All 3 link to `Global Error Alert Handler-Husseini`.
+
 ## Optional v1.1 Upgrades
 
 - Unwrap nested `sales` `data` JSON string into structured top-level fields
