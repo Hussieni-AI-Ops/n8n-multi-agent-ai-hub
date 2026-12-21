@@ -14,7 +14,7 @@
       "typeVersion": 3.1,
       "position": [
         672,
-        32
+        0
       ],
       "id": "5202b4eb-4932-4845-8c11-972e0b54122d",
       "name": "Classify Intent",
@@ -37,7 +37,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        1472,
+        1248,
         0
       ],
       "id": "cc0a5408-0d15-4fb5-bc53-84c6ad21f329",
@@ -188,7 +188,7 @@
       "typeVersion": 2.2,
       "position": [
         1024,
-        16
+        0
       ],
       "id": "dda51104-de25-4957-a6cf-41e42415b096",
       "name": "Log Router Trace",
@@ -568,7 +568,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1696,
+        1472,
         0
       ],
       "id": "a8ae2afd-d15d-422c-abda-7f328840a76b",
@@ -645,6 +645,19 @@
       ],
       "id": "73983002-a34c-4be3-a35f-3dc6becec19d",
       "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst { data, ...rest } = item;\n\nlet parsedData = data;\nif (typeof parsedData === 'string') {\n  try {\n    parsedData = JSON.parse(parsedData);\n  } catch {\n    parsedData = { raw_data: data };\n  }\n}\n\nconst structured =\n  parsedData && typeof parsedData === 'object' && !Array.isArray(parsedData)\n    ? parsedData\n    : { value: parsedData };\n\nreturn [\n  {\n    json: {\n      ...rest,\n      status: item.status ?? structured.status ?? 'ok',\n      route: item.route ?? 'sales',\n      ...structured,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        0
+      ],
+      "id": "8c364b56-aa8b-4888-921a-01e54d00b7fa",
+      "name": "Unwrap Sales Data"
     }
   ],
   "pinData": {},
@@ -829,7 +842,7 @@
       "main": [
         [
           {
-            "node": "Return Routed Response",
+            "node": "Unwrap Sales Data",
             "type": "main",
             "index": 0
           }
@@ -857,6 +870,17 @@
           }
         ]
       ]
+    },
+    "Unwrap Sales Data": {
+      "main": [
+        [
+          {
+            "node": "Return Routed Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -868,7 +892,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "4a4496ed-77aa-47a7-975c-575daace7634",
+  "versionId": "074506ef-e561-4096-b4e1-c3ce3e10c983",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
