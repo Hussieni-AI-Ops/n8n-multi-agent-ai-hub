@@ -110,6 +110,6 @@ Public intake forms do not require `x-api-key`:
 ## Optional v1.1 Upgrades
 
 - Replace HTTP self-calls with native `Execute Sub-Workflow` nodes
-- Centralize URLs and environment settings inside a single config node
+
 
 
