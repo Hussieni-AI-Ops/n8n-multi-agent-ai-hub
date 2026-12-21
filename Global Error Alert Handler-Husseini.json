@@ -1,0 +1,106 @@
+{
+  "name": "Global Error Alert Handler-Husseini",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ff213011-7216-402a-8bd9-6c82ad9e441d",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "hussieni.aiops@gmail.com",
+        "subject": "=🚨 n8n Failed: {{ $json.workflow.name }}",
+        "emailType": "text",
+        "message": "=Workflow: {{ $json.workflow.name }} Failed Node: {{ $json.execution.lastNodeExecuted }} Error: {{ $json.execution.error.message }} Execution Link: {{ $json.execution.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f69694d2-5f41-444c-abe2-c351c2925bfa",
+      "name": "Send a message",
+      "webhookId": "1f00ea71-d936-42db-a3ea-4798f643b822",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KP3cpgKojsAIagqs",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "9121899861",
+        "text": "=🚨 Workflow Error Alert\nWorkflow: {{ $('Error Trigger').item.json.workflow.name }}\nFailed Node: {{ $('Error Trigger').item.json.execution.lastNodeExecuted }}\nError: {{ $('Error Trigger').item.json.execution.error.message }}\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "5f1f408e-6923-458a-8a76-62b7fa764049",
+      "name": "Send a text message",
+      "webhookId": "d5798e9d-c969-451c-875a-3c2146e5c5a0",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "mkVMfLPqgImj7g5O",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2f12a9a9-137c-4aed-bba0-bb6fc0e74e6b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
+  },
+  "nodeGroups": [],
+  "id": "xt1DDX75McJR5JBh",
+  "tags": []
+}
