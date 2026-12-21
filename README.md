@@ -4,7 +4,7 @@
 
 A production AI operations workspace on `husseini.app.n8n.cloud` that classifies incoming requests at a single webhook front door and routes them to specialized agents for sales qualification, support operations, and knowledge-base retrieval—paired with live intake forms, automated regression grading, and global error alerting.
 
-**Interactive Demo Console:** [hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub/](https://github.io)
+**Interactive Demo Console:** `https://hussieni-ai-ops.github.io/n8n-multi-agent-ai-hub/`
 
 ---
 
@@ -42,7 +42,7 @@ Qualified sales inquiries flow into `AI Lead Pipeline - Husseini` (`skfakNpWw67v
 
 ## 5. Graded Test Cases & Latency Benchmarks
 
-Every route—including empty-payload validation, general triage, FAQ retrieval, anti-hallucination fallback, support triage, new sales lead creation, invalid API-key rejection, and malformed JSON handling—passed end to end in `20,905 ms` total with zero error alerts (`70.0%` faster than `69,702 ms` over HTTP self-calls).
+Every route—including empty-payload validation, general triage, FAQ retrieval, anti-hallucination fallback, support triage, new sales lead creation, invalid API-key rejection, and malformed JSON handling—passed end to end in `20,905 ms` total: `TC-01-VALIDATION` (`239 ms`), `TC-02-GENERAL` (`3,213 ms`), `TC-03-RAG-FAQ` (`4,117 ms`), `TC-04-RAG-FALLBACK` (`3,564 ms`), `TC-05-SUPPORT` (`3,355 ms`), `TC-06-SALES-NEW` (`6,119 ms`), `TC-07-AUTH-INVALID` (`77 ms`), and `TC-08-BAD-JSON` (`221 ms`).
 
 | Milestone | Classifier Model | Agent Transport | Total Latency (8 Cases) | Result |
 | :--- | :--- | :--- | ---: | :--- |
@@ -83,15 +83,20 @@ Sales managers get real-time visibility into lead status distribution, priority 
 
 ---
 
-## Live Production Forms & Exported Workflows
 
-Public intake forms do not require `x-api-key`:
+## Production Forms & Exported Workflows
 
-- **Smart Invoice Processing & Approval:** `https://n8n.cloud`
-- **AI Meeting Notes & Action-Item Extractor:** `https://n8n.cloud`
-- **Knowledge-Base FAQ PDF Upload:** `https://n8n.cloud`
-- **Knowledge-Base RAG Query Webhook (`POST`, requires `x-api-key` header):** `https://n8n.cloud`
-- **Multi-Agent Front-Door Router Webhook (`POST`, requires `x-api-key` header):** `https://n8n.cloud`
+All three public forms open directly in any browser and do not require `x-api-key`:
+
+- **Smart Invoice Processing & Approval:** https://husseini.app.n8n.cloud/form/bd85174e-a428-4c96-a65c-be04ca4e89a4
+- **AI Meeting Notes & Action-Item Extractor:** https://husseini.app.n8n.cloud/form/abe74bf3-ead6-41bf-868d-5130921e12f5
+- **Knowledge-Base FAQ PDF Upload:** https://husseini.app.n8n.cloud/form/f096c867-f955-4d07-acce-cdbe133b6697
+
+Webhook endpoints (for `POST` clients and Live Webhook Mode; `x-api-key` header required):
+
+- **Knowledge-Base RAG Query Webhook (`POST`, requires `x-api-key` header):** `https://husseini.app.n8n.cloud/webhook/b9b7f5f6-e88a-42d6-9489-9f1dd32af898`
+- **Multi-Agent Front-Door Router Webhook (`POST`, requires `x-api-key` header):** `https://husseini.app.n8n.cloud/webhook/8cdb66f2-8528-4003-b905-64ac2ffb5a74`
+
 
 | Workflow | Exported File | ID | Role |
 | :--- | :--- | :--- | :--- |
@@ -114,8 +119,3 @@ Public intake forms do not require `x-api-key`:
 - **AI Knowledge-Base RAG Agent (`cGjKhbcEY8XdQHmv`)**: `3 x 5000 ms` retries (`On Error: Stop Workflow`) on `Knowledge Base RAG Agent`.
 - **Eval & Regression Test Runner (v1.0) (`uuSZKYJCDtCe8MR3`)**: Kept manual-only; `3 x 5000 ms` retries (`On Error: Stop Workflow`) on `Search records`, `HTTP Request` (saved `Header Auth account`), and `Airtable Update1`.
 - **Global Error Alert Handler (`xt1DDX75McJR5JBh`)**: `3 x 5000 ms` retries with `On Error: Continue` on `Send a message` (Gmail) and `Send a text message` (Telegram) so a Gmail outage never blocks Telegram alerts. All live workflows link to `Global Error Alert Handler-Husseini`.
-
-![Customer Support escalation deduplication path (ID #307: lookup order tool error handled gracefully by the agent)](11-customer-support-escalation-dedupe.jpg)
-
-![Post-hardening eval regression run — all nodes green (ID #297)](12-eval-regression-post-hardening.jpg)
-
