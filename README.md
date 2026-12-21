@@ -107,9 +107,15 @@ Public intake forms do not require `x-api-key`:
 
 
 
-## Optional v1.1 Upgrades
+## v1.1 Upgrades (Completed — 2026-12-21)
 
-- Replace HTTP self-calls with native `Execute Sub-Workflow` nodes
+- Centralized `env`, `base_url`, and agent webhook paths inside a single `Config` node in `Multi-Agent Front-Door Router - Husseini` (`QGbIK5VyPo9K1dS6`).
+- Replaced downstream HTTP self-calls (`Call Sales Agent`, `Call Support Agent`, and `Call RAG Knowledge Agent`) with native `Execute Sub-workflow` nodes backed by `When Executed by Another Workflow` triggers and input normalization across all three child agents while keeping webhook endpoints live.
+- Added `Retry On Fail` (`3 x 5000 ms`) on `Qualify & Score Lead (AI)` and `Auto-Fix Format` (`gpt-4.1-mini`) on `Parse Lead Score JSON` inside `AI Lead Pipeline - Husseini` (`skfakNpWw67vLO4P`).
+- Post-upgrade manual regression run (`2026-12-21`): `8/8 PASS` with zero error alerts (`20,905 ms` total latency, down from `69,702 ms` over HTTP self-calls); `Escalations` table verified empty (`0` rows).
+
+
+
 
 
 
