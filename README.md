@@ -109,7 +109,6 @@ Public intake forms do not require `x-api-key`:
 
 ## Optional v1.1 Upgrades
 
-- Unwrap nested `sales` `data` JSON string into structured top-level fields
 - Replace HTTP self-calls with native `Execute Sub-Workflow` nodes
 - Route `Classify Intent` to a smaller, lower-latency model
 - Add negative auth and malformed-JSON regression test rows
