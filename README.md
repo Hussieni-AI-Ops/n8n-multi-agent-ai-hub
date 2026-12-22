@@ -122,3 +122,8 @@ Webhook endpoints (for `POST` clients and Live Webhook Mode; `x-api-key` header 
 - **AI Knowledge-Base RAG Agent (`cGjKhbcEY8XdQHmv`)**: `3 x 5000 ms` retries (`On Error: Stop Workflow`) on `Knowledge Base RAG Agent`.
 - **Eval & Regression Test Runner (v1.0) (`uuSZKYJCDtCe8MR3`)**: Kept manual-only; `3 x 5000 ms` retries (`On Error: Stop Workflow`) on `Search records`, `HTTP Request` (saved `Header Auth account`), and `Airtable Update1`.
 - **Global Error Alert Handler (`xt1DDX75McJR5JBh`)**: `3 x 5000 ms` retries with `On Error: Continue` on `Send a message` (Gmail) and `Send a text message` (Telegram) so a Gmail outage never blocks Telegram alerts. All live workflows link to `Global Error Alert Handler-Husseini`.
+
+### Messaging Front-Door Adapter & RAG Bridge (2026-12-22)
+
+- Messaging Front-Door Adapter (Messaging Front-Door Adapter - Husseini.json, 3.95 KB): Added a 4-node Telegram wrapper (Telegram Trigger -> Edit Fields -> Execute Sub-workflow -> Send a text message) that packs incoming messages into requestBody (channel, sender, message), calls Multi-Agent Front-Door Router - Husseini (QGbIK5VyPo9K1dS6), attaches Global Error Alert Handler-Husseini (xt1DDX75McJR5JBh), and sends replies back with Append n8n Attribution disabled.
+- Multi-Agent Front-Door Router (Multi-Agent Front-Door Router - Husseini.json, QGbIK5VyPo9K1dS6, 26.62 KB): Added an Edit Fields bridge node (Include Other Input Fields enabled) on the knowledge_base branch before Call RAG Knowledge Agent to restore message and query from the initial Edit Fields node after Classify Intent runs; verified live end-to-end refund-policy Q&A in Telegram (Husseini Lead Alerts) without editing child RAG, Sales, or Support workflows.
