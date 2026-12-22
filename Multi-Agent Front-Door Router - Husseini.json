@@ -14,7 +14,7 @@
       "typeVersion": 3.1,
       "position": [
         896,
-        176
+        160
       ],
       "id": "5202b4eb-4932-4845-8c11-972e0b54122d",
       "name": "Classify Intent",
@@ -128,7 +128,7 @@
       "typeVersion": 2.2,
       "position": [
         1248,
-        64
+        48
       ],
       "id": "dda51104-de25-4957-a6cf-41e42415b096",
       "name": "Log Router Trace",
@@ -156,7 +156,7 @@
       "typeVersion": 2.3,
       "position": [
         224,
-        368
+        352
       ],
       "id": "d7b896cf-3554-44a0-a8d6-8ec82189ee3f",
       "name": "Front-Door Intake Webhook",
@@ -184,8 +184,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        912,
-        416
+        904,
+        376
       ],
       "id": "957ff9e1-528d-4bbe-8097-135adf26c877",
       "name": "GPT Intent Classifier",
@@ -203,8 +203,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        1040,
-        416
+        1032,
+        376
       ],
       "id": "e51dcfe2-9ea6-4c20-8acf-e105fddd256b",
       "name": "Parse Intent JSON"
@@ -296,7 +296,7 @@
       "typeVersion": 3.5,
       "position": [
         1248,
-        256
+        240
       ],
       "id": "b20aa4a6-5a16-4d72-9b43-b02c19c22ea9",
       "name": "Route by Intent"
@@ -308,7 +308,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2144,
+        2368,
         208
       ],
       "id": "74dfe7c9-492b-4ef3-b973-540a8cb36b15",
@@ -324,7 +324,7 @@
       "typeVersion": 2.3,
       "position": [
         0,
-        800
+        784
       ],
       "id": "dd4fa6c9-8f7e-4b61-aae3-6a726f8c437b",
       "name": "Health Check Webhook",
@@ -340,7 +340,7 @@
       "typeVersion": 1.5,
       "position": [
         224,
-        800
+        784
       ],
       "id": "90ff0dcf-3357-4e8c-b9ef-02a08e011bfa",
       "name": "Return Health Status"
@@ -374,7 +374,7 @@
       "typeVersion": 2.4,
       "position": [
         448,
-        272
+        256
       ],
       "id": "c7599641-5cb8-4ab4-b417-210afefe6661",
       "name": "If"
@@ -391,7 +391,7 @@
       "typeVersion": 1.5,
       "position": [
         672,
-        368
+        352
       ],
       "id": "73b0dbb5-ea33-4be2-ac34-e485f375aaf4",
       "name": "Return 400 Bad Request"
@@ -407,8 +407,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1696,
-        576
+        1648,
+        624
       ],
       "id": "428c5805-a974-4f87-aa78-dc0833bfc754",
       "name": "Return General Triage Response"
@@ -421,7 +421,7 @@
       "typeVersion": 1.3,
       "position": [
         0,
-        176
+        160
       ],
       "id": "10a7fc75-13a6-400c-8b89-ee1ded9a6331",
       "name": "When Executed by Another Workflow"
@@ -444,7 +444,7 @@
       "typeVersion": 3.5,
       "position": [
         224,
-        176
+        160
       ],
       "id": "bcdf91aa-2589-4b49-a311-8d30e4ab2731",
       "name": "Edit Fields"
@@ -479,7 +479,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1696,
+        1920,
         0
       ],
       "id": "a8ae2afd-d15d-422c-abda-7f328840a76b",
@@ -515,7 +515,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1920,
+        2144,
         192
       ],
       "id": "a008fd70-f139-423f-96fd-ab947f0e6837",
@@ -551,8 +551,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1936,
-        480
+        2016,
+        512
       ],
       "id": "73983002-a34c-4be3-a35f-3dc6becec19d",
       "name": "Edit Fields3"
@@ -564,7 +564,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1920,
+        2144,
         0
       ],
       "id": "8c364b56-aa8b-4888-921a-01e54d00b7fa",
@@ -613,7 +613,7 @@
       "typeVersion": 3.5,
       "position": [
         672,
-        176
+        160
       ],
       "id": "8959a625-0405-42bc-b62d-d33d30fce9f7",
       "name": "Config"
@@ -640,7 +640,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        1472,
+        1696,
         0
       ],
       "id": "271ef778-e52f-48ad-a054-b5b8f4b8f813",
@@ -668,7 +668,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        1696,
+        1920,
         192
       ],
       "id": "0bb39316-6ea9-4487-ab9f-2af0ab9ad88a",
@@ -696,8 +696,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        1696,
-        384
+        1760,
+        352
       ],
       "id": "f6ef1a36-fde7-45fc-9d87-8fa44e3684c6",
       "name": "Call RAG Knowledge Agent"
@@ -709,13 +709,13 @@
             {
               "id": "5ddda8d7-5110-4996-a8b8-8c5229443f95",
               "name": "message",
-              "value": "={{ $('Edit Fields').item.json.body?.message || $('Edit Fields').item.json.requestBody?.message || $('Edit Fields').item.json.message || '' }}",
+              "value": "={{\n  (\n    $('Edit Fields').isExecuted\n      ? ($('Edit Fields').item.json.body?.message || $('Edit Fields').item.json.requestBody?.message || $('Edit Fields').item.json.message || '')\n      : ($('Front-Door Intake Webhook').isExecuted\n          ? ($('Front-Door Intake Webhook').item.json.body?.message || $('Front-Door Intake Webhook').item.json.requestBody?.message || $('Front-Door Intake Webhook').item.json.message || '')\n          : ($json.body?.message || $json.requestBody?.message || $json.message || ''))\n  )\n}}",
               "type": "string"
             },
             {
               "id": "e7b436bf-dfaf-46a3-9bb0-b53c87a8dfbc",
               "name": "query",
-              "value": "={{ $('Edit Fields').item.json.body?.message || $('Edit Fields').item.json.requestBody?.message || $('Edit Fields').item.json.message || '' }}",
+              "value": "={{\n  (\n    $('Edit Fields').isExecuted\n      ? ($('Edit Fields').item.json.body?.message || $('Edit Fields').item.json.requestBody?.message || $('Edit Fields').item.json.message || '')\n      : ($('Front-Door Intake Webhook').isExecuted\n          ? ($('Front-Door Intake Webhook').item.json.body?.message || $('Front-Door Intake Webhook').item.json.requestBody?.message || $('Front-Door Intake Webhook').item.json.message || '')\n          : ($json.body?.message || $json.requestBody?.message || $json.message || ''))\n  )\n}}",
               "type": "string"
             }
           ]
@@ -726,11 +726,47 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1504,
-        336
+        1552,
+        352
       ],
       "id": "092c6275-a28d-44d8-a06c-f2ac3135f055",
       "name": "Edit Fields4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "780ae06c-5bfe-48de-9d18-53c4442ff785",
+              "name": "channel",
+              "value": "={{ $('Edit Fields').isExecuted ? ($('Edit Fields').item.json.requestBody?.channel || $('Edit Fields').item.json.channel || '') : ($('Front-Door Intake Webhook').isExecuted ? ($('Front-Door Intake Webhook').item.json.body?.channel || '') : '') }}",
+              "type": "string"
+            },
+            {
+              "id": "9876c173-a476-4cdf-8b33-674bef87295b",
+              "name": "sender",
+              "value": "={{\n  (\n    ($('When Executed by Another Workflow').isExecuted && (\n      $('When Executed by Another Workflow').item.json.requestBody?.sender ||\n      $('When Executed by Another Workflow').item.json.body?.requestBody?.sender ||\n      $('When Executed by Another Workflow').item.json.body?.sender ||\n      $('When Executed by Another Workflow').item.json.body?.email ||\n      $('When Executed by Another Workflow').item.json.sender ||\n      $('When Executed by Another Workflow').item.json.email\n    )) ||\n    ($('Edit Fields').isExecuted && (\n      $('Edit Fields').item.json.requestBody?.sender ||\n      $('Edit Fields').item.json.body?.requestBody?.sender ||\n      $('Edit Fields').item.json.body?.sender ||\n      $('Edit Fields').item.json.body?.email ||\n      $('Edit Fields').item.json.sender ||\n      $('Edit Fields').item.json.email\n    )) ||\n    ($('Front-Door Intake Webhook').isExecuted && (\n      $('Front-Door Intake Webhook').item.json.body?.sender ||\n      $('Front-Door Intake Webhook').item.json.body?.email\n    )) ||\n    ''\n  )\n}}",
+              "type": "string"
+            },
+            {
+              "id": "d2a44257-6197-43c8-84b6-908cddbe3949",
+              "name": "message",
+              "value": "={{\n  (\n    ($('When Executed by Another Workflow').isExecuted && (\n      $('When Executed by Another Workflow').item.json.requestBody?.message ||\n      $('When Executed by Another Workflow').item.json.body?.requestBody?.message ||\n      $('When Executed by Another Workflow').item.json.body?.message ||\n      $('When Executed by Another Workflow').item.json.message\n    )) ||\n    ($('Edit Fields').isExecuted && (\n      $('Edit Fields').item.json.requestBody?.message ||\n      $('Edit Fields').item.json.body?.requestBody?.message ||\n      $('Edit Fields').item.json.body?.message ||\n      $('Edit Fields').item.json.message\n    )) ||\n    ($('Front-Door Intake Webhook').isExecuted && (\n      $('Front-Door Intake Webhook').item.json.body?.message\n    )) ||\n    ''\n  )\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1472,
+        0
+      ],
+      "id": "6014aa8f-8c6d-4ea9-8633-143cdb542e93",
+      "name": "Edit Fields5"
     }
   ],
   "pinData": {},
@@ -788,7 +824,7 @@
       "main": [
         [
           {
-            "node": "Call Sales Agent",
+            "node": "Edit Fields5",
             "type": "main",
             "index": 0
           }
@@ -976,6 +1012,17 @@
           }
         ]
       ]
+    },
+    "Edit Fields5": {
+      "main": [
+        [
+          {
+            "node": "Call Sales Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -987,7 +1034,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "492f5636-7b72-4877-b5ec-77358f97df18",
+  "versionId": "1a9ce88a-7771-4184-9e66-3b9b328f7367",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"

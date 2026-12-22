@@ -76,10 +76,10 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "Name": "={{ $('Normalize Lead Input').first().json.body.name }}",
-            "Email": "={{ $('Normalize Lead Input').first().json.body.email }}",
+            "Name": "={{ $('Normalize Lead Input').item.json.body.name || ($('Normalize Lead Input').item.json.body.sender || '').split('@')[0] || 'Lead' }}",
+            "Email": "={{ $('Normalize Lead Input').item.json.body.email || $('Normalize Lead Input').item.json.body.sender || '' }}",
             "Website": "={{ $('Normalize Lead Input').first().json.body.company_website }}",
-            "Message": "={{ $('Normalize Lead Input').first().json.body.message }}"
+            "Message": "={{ ($('Normalize Lead Input').item.json.body?.message || $('Normalize Lead Input').item.json.body?.note || $('Normalize Lead Input').item.json.body?.requestBody?.message || $('Normalize Lead Input').item.json.body?.requestBody?.note || '').toString().trim() }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -234,10 +234,11 @@
             "Lead Score": "={{ $json.output.lead_score }}",
             "Status": "={{ $json.output.status.trim() }}\n",
             "Company Summary": "={{ $json.output.company_summary }}",
-            "Email": "={{ $('Lead Intake Webhook').item.json.body.email }}"
+            "Email": "={{ $('Normalize Lead Input').item.json.body.email || $('Normalize Lead Input').item.json.body.sender || '' }}",
+            "id": "={{ $('Create Lead Record (Airtable)').item.json.id }}"
           },
           "matchingColumns": [
-            "Email"
+            "id"
           ],
           "schema": [
             {
@@ -248,7 +249,7 @@
               "display": true,
               "type": "string",
               "readOnly": true,
-              "removed": true
+              "removed": false
             },
             {
               "id": "Name",
@@ -422,8 +423,10 @@
     {
       "parameters": {
         "chatId": "9121899861",
-        "text": "=🔥 HOT LEAD ALERT!\n\nName: {{ $json.fields.Name }}\nEmail: {{ $json.fields.Email }}\nWebsite: {{ $json.fields.Website }}\nLead Score: {{ $json.fields['Lead Score'] }}/100\n\nSummary:\n{{ $json.fields['Company Summary'] }}\n\nMessage:\n{{ $json.fields.Message }}\n",
-        "additionalFields": {}
+        "text": "=🔥 HOT LEAD ALERT!\n\nName: {{ $('Update Lead Score (Airtable)').item.json.fields.Name || '' }}\nEmail: {{ $('Update Lead Score (Airtable)').item.json.fields.Email || '' }}\nWebsite: {{ $('Update Lead Score (Airtable)').item.json.fields.Website || '' }}\nLead Score: {{ $('Update Lead Score (Airtable)').item.json.fields['Lead Score'] ?? '' }}/100\nSummary: {{ $('Update Lead Score (Airtable)').item.json.fields['Company Summary'] || '' }}\nMessage: {{ $('Update Lead Score (Airtable)').item.json.fields.Message || $('Normalize Lead Input').item.json.body?.message || $('Normalize Lead Input').item.json.body?.note || '' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -444,8 +447,8 @@
     },
     {
       "parameters": {
-        "sendTo": "=={{ $json.sendTo }}\n",
-        "subject": "=={{ $json.sendSubject }}",
+        "sendTo": "={{ $json.sendTo }}\n",
+        "subject": "={{ $json.sendSubject }}",
         "emailType": "text",
         "message": "=Thank you for the information! We've received your inquiry and will review your details shortly.\nIf you'd like to discuss your goals sooner, reply directly to this email or reach me at hussieni.aiops@gmail.com with two times that work for a quick 15-minute intro chat.\n\nBest regards,\nHusseini\n\n\n\n",
         "options": {
@@ -472,8 +475,8 @@
     },
     {
       "parameters": {
-        "sendTo": "=={{ $json.sendTo }}",
-        "subject": "=={{ $json.sendSubject }}",
+        "sendTo": "={{ $json.sendTo }}",
+        "subject": "={{ $json.sendSubject }}",
         "emailType": "text",
         "message": "={{ $('Qualify & Score Lead (AI)').item.json.output.custom_email_body }}\nBook a 30-minute discovery call by replying directly to this email or reaching me at hussieni.aiops@gmail.com with two times that work for you.\n\nBest regards,\nHusseini\n",
         "options": {
@@ -501,10 +504,12 @@
     {
       "parameters": {
         "sendTo": "hussieni.aiops@gmail.com",
-        "subject": "=HOT LEAD ({{ $json.fields['Lead Score'] }}/100): {{ $json.fields.Name }}",
+        "subject": "=HOT LEAD ({{ $('Update Lead Score (Airtable)').item.json.fields['Lead Score'] ?? '' }}/100): {{ $('Update Lead Score (Airtable)').item.json.fields.Name || '' }}",
         "emailType": "text",
-        "message": "=Hot Lead Alert!\n\nName: {{ $json.fields.Name }}\nEmail: {{ $json.fields.Email }}\nWebsite: {{ $json.fields.Website }}\nScore: {{ $json.fields['Lead Score'] }}/100\nSummary: {{ $json.fields['Company Summary'] }}\nMessage: {{ $json.fields.Message }}\n",
-        "options": {}
+        "message": "=🔥 HOT LEAD ALERT!\n\nName: {{ $('Update Lead Score (Airtable)').item.json.fields.Name || '' }}\nEmail: {{ $('Update Lead Score (Airtable)').item.json.fields.Email || '' }}\nWebsite: {{ $('Update Lead Score (Airtable)').item.json.fields.Website || '' }}\nLead Score: {{ $('Update Lead Score (Airtable)').item.json.fields['Lead Score'] ?? '' }}/100\nSummary: {{ $('Update Lead Score (Airtable)').item.json.fields['Company Summary'] || '' }}\nMessage: {{ $('Update Lead Score (Airtable)').item.json.fields.Message || $('Normalize Lead Input').item.json.body?.message || $('Normalize Lead Input').item.json.body?.note || '' }}",
+        "options": {
+          "appendAttribution": false
+        }
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
@@ -614,7 +619,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const TEST_MODE = false;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\n\nconst leadFields = $('Update Lead Score (Airtable)').first().json.fields;\nconst originalTo = String(leadFields.Email || \"\").trim();\nconst originalSubject = `Quick idea for ${leadFields.Name || \"your team\"}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /(@(example|test|acmecorp)\\.)|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: redirect ? SAFE_INBOX : originalTo,\n    sendSubject: redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject,\n  },\n}];"
+        "jsCode": "const TEST_MODE = false;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst clean = (v) => String(v ?? \"\").replace(/^=+/, \"\").trim();\n\nconst leadFields = $('Update Lead Score (Airtable)').first().json.fields || {};\nconst body = $('Normalize Lead Input').first().json.body || {};\n\nconst originalTo = clean(leadFields.Email || body.email || body.sender || \"\");\nconst leadName = clean(leadFields.Name || body.name || \"your team\");\nconst originalSubject = `Quick idea for ${leadName}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\.|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: clean(redirect ? SAFE_INBOX : originalTo),\n    sendSubject: clean(redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject),\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -627,7 +632,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const TEST_MODE = false;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\n\nconst originalTo = String($json.fields?.Email || \"\").trim();\nconst originalSubject = `Thanks for reaching out, ${$json.fields?.Name || \"there\"}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /(@(example|test|acmecorp)\\.)|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: redirect ? SAFE_INBOX : originalTo,\n    sendSubject: redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject,\n  },\n}];"
+        "jsCode": "const TEST_MODE = false;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst clean = (v) => String(v ?? \"\").replace(/^=+/, \"\").trim();\n\nconst fields = $('Update Lead Score (Airtable)').item.json.fields || {};\nconst body = $('Normalize Lead Input').item.json.body || {};\n\nconst originalTo = clean(fields.Email || body.email || body.sender || \"\");\nconst leadName = clean(fields.Name || body.name || originalTo.split(\"@\")[0] || \"there\");\nconst originalSubject = `Thanks for reaching out, ${leadName}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\.|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: clean(redirect ? SAFE_INBOX : originalTo),\n    sendSubject: clean(redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject),\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -658,7 +663,7 @@
             {
               "id": "3e9ba883-b7c3-4056-8d8f-f4eab73a54d5",
               "name": "body",
-              "value": "={{ $json.body ?? $json }}",
+              "value": "={{\n  (() => {\n    const raw = $json.body ?? $json;\n    const inner = raw.requestBody ?? raw.data ?? raw;\n    const sender = String(inner.email || inner.contact_email || inner.sender || raw.email || raw.sender || '').trim();\n    const message = String(inner.message || inner.note || raw.message || raw.note || '').trim();\n    const name = String(inner.name || raw.name || (sender.includes('@') ? sender.split('@')[0] : sender) || 'Lead').trim();\n    return { ...raw, ...inner, email: sender, sender, message, name };\n  })()\n}}",
               "type": "object"
             }
           ]
@@ -928,7 +933,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "e8e32f83-a714-479a-a5dd-6fac389439b0",
+  "versionId": "019aaf0f-aa9c-44ac-be2d-7f6b012b17a3",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
