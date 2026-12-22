@@ -1,0 +1,160 @@
+{
+  "name": "CRM Webhook Front-Door Adapter - Husseini",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crm-front-door",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -240,
+        0
+      ],
+      "id": "7fc039e4-495f-4323-b482-187b7959817b",
+      "name": "Webhook",
+      "webhookId": "53f92466-b8af-4435-b301-8e98f274b1c9",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "fOozTvcbLsFSpFDB",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "198d719e-de39-4b54-ace0-6f4eeaec04ad",
+              "name": "requestBody.channel",
+              "value": "={{ ($json.body?.crm_source || 'crm').toString().toLowerCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "8f40c50a-a264-4222-ba6f-1c3519318917",
+              "name": "requestBody.sender",
+              "value": "={{ ($json.body?.contact_email || $json.body?.contact_id || 'unknown-crm-contact').toString().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "de004e56-8cc8-4039-a4cd-9cd03f50995b",
+              "name": "requestBody.message",
+              "value": "={{   [     $json.body?.subject ? `Subject: ${String($json.body.subject).trim()}` : '',     String($json.body?.note || $json.body?.message || '').trim()   ].filter(Boolean).join('\\n\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        80,
+        0
+      ],
+      "id": "70f1a6fc-4ab4-4d8f-93b5-f9742990896a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "QGbIK5VyPo9K1dS6",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/QGbIK5VyPo9K1dS6",
+          "cachedResultName": "Multi-Agent Front-Door Router - Husseini"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        0
+      ],
+      "id": "5d527ad2-655e-4bfa-82cd-f11eee8d49f6",
+      "name": "Call 'Multi-Agent Front-Door Router - Husseini'"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  {\n    ok: true,\n    channel: $('Edit Fields').item.json.requestBody.channel,\n    sender: $('Edit Fields').item.json.requestBody.sender,\n    reply: $json.output ?? $json.reply ?? $json.message ?? $json.response ?? $json\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        592,
+        0
+      ],
+      "id": "45c3be37-f38c-41f2-8c85-5755a55c5649",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Call 'Multi-Agent Front-Door Router - Husseini'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Multi-Agent Front-Door Router - Husseini'": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "xt1DDX75McJR5JBh",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "59937a97-1e4f-4966-aa92-601152175183",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
+  },
+  "nodeGroups": [],
+  "id": "7M7ZuJCyKZ2BISAQ",
+  "tags": []
+}
