@@ -155,10 +155,10 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Target URL: {{ $('Prepare Target URL').item.json.target_url }}",
+        "text": "=Lead Name: {{ $('Normalize Lead Input').first().json.body?.name || $('Normalize Lead Input').first().json.name || '' }}\nTarget URL: {{ $('Prepare Target URL').item.json.target_url }}",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "You are a senior B2B sales qualification analyst. Check target_url before calling read_website: if target_url is empty, do NOT call read_website. If target_url is non-empty, call read_website at most once; if it fails, returns empty, or times out, do NOT retry. Score the lead from 1 to 100 based on company legitimacy, B2B fit, and automation intent using all available fields. Set status to \"Hot\" if lead_score >= 75, \"Warm\" if 45-74, or \"Cold\" if < 45. Write a concise 2-sentence company_summary. Also write a warm, concise 3-sentence custom_email_body addressed to the lead's first name. Return valid JSON only matching the output schema.",
+          "systemMessage": "You are a senior B2B sales qualification analyst. Check target_url before calling read_website: if target_url is empty, do NOT call read_website. If target_url is non-empty, call read_website at most once; if it fails, returns empty, or times out, do NOT retry. Score the lead from 1 to 100 based on company legitimacy, B2B fit, and automation intent using all available fields. Set status to \"Hot\" if lead_score >= 75, \"Warm\" if 45-74, or \"Cold\" if < 45. Write a concise 2-sentence company_summary. Also write a warm, concise 3-sentence custom_email_body greeting the lead by their first name from Lead Name (or \"Hi there,\" if Lead Name is empty) — never use bracketed placeholders like [First Name]. Return valid JSON only matching the output schema.",
           "maxIterations": 3
         }
       },
@@ -1209,7 +1209,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "fa533174-ca9f-45fe-8637-4f79eaa8782f",
+  "versionId": "50260662-d87c-4c52-9acb-5532d0226c75",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
