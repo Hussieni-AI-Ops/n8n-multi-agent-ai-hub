@@ -371,7 +371,7 @@
                 "conditions": [
                   {
                     "leftValue": "={{ $json.fields['Lead Score'] }}",
-                    "rightValue": 65,
+                    "rightValue": 75,
                     "operator": {
                       "type": "number",
                       "operation": "gte"
@@ -396,7 +396,7 @@
                   {
                     "id": "2050d99e-122d-4fea-b952-ee4e02d46c8b",
                     "leftValue": "={{ $json.fields['Lead Score'] }}",
-                    "rightValue": 40,
+                    "rightValue": 45,
                     "operator": {
                       "type": "number",
                       "operation": "gte"
@@ -1209,7 +1209,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "50260662-d87c-4c52-9acb-5532d0226c75",
+  "versionId": "d55f56e0-dad3-4652-8906-382a9eef81cb",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
