@@ -108,19 +108,26 @@ Webhook endpoints (for `POST` clients and Live Webhook Mode; `x-api-key` header 
 | `AI Knowledge-Base RAG Agent - Husseini` | `AI Knowledge-Base RAG Agent - Husseini.json` | Supabase `pgvector` retrieval (`documents` / `match_documents`) & `Format RAG Output` |
 | `AI Customer Support & Order Ops Agent - Husseini` | `AI Customer Support & Order Ops Agent - Husseini.json` | `Normalize Support Input` & downstream handler for `support` / `support_ops_agent` |
 | `AI Lead Pipeline - Husseini` | `AI Lead Pipeline - Husseini.json` | `Normalize Lead Input` & downstream handler for `sales` / `sales_lead_agent` |
+| `Human-in-the-Loop Approvals - Husseini` | `Human-in-the-Loop Approvals - Husseini.json` | Reusable Gmail approval sub-workflow pausing outreach for Approve/Decline clicks and updating lead `Status` in `Client Leads Tracker - Husseini` |
+
+### Hardening Updates (2026-12-24)
+
+- Hardened AI Lead Pipeline - Husseini.json: skips free email domains via Prepare Target URL, caps read_website at 6000 ms, and limits Qualify & Score Lead (AI) to 3 iterations with strict JSON output.
+- Wired AI Knowledge-Base RAG Agent - Husseini.json and Human-in-the-Loop Approvals - Husseini.json on Hot and Warm leads before Send AI Outreach Email.
 
 ### Hardening Updates (2026-12-21)
-• AI Knowledge-Base RAG Agent (AI Knowledge-Base RAG Agent - Husseini.json, 10.83 KB): Accepts {"message":"..."} on POST /webhook/b9b7f5f6-e88a-4266-9489-9f1dd52af898 and escapes newlines/quotes in Return RAG Answer via JSON.stringify($json.output ?? $json.answer ?? "") (200 OK verified in 7,167 ms).
-• Smart Invoice Processing & Approval (Smart Invoice Processing & Approval System-Husseini.json, 31.39 KB): Supports both PDF uploads (via If1 MIME check + Extract from PDF + text chain) and PNG/JPG images, with binary re-attachment (Invoice_File) before Gmail delivery.
-• AI Meeting Notes & Action-Item Extractor (AI Meeting Notes & Action-Item Extractor-Husseini.json, 10.45 KB): Outputs exact "TBD" when owner or deadline is omitted and bare "Low"/"Medium"/"High" (default "Medium") for priority across both Meeting Action Items AI rows and the HTML recap email.
-• Smart Invoice: Safe number/string parsing, invoice_number duplicate guard, and 3 x 5000 ms retries.
-• AI Lead Pipeline: Test domain redirect to a placeholder test address on both gate nodes, 3 x 5000 ms retries on Qualify & Score Lead (AI), and Auto-Fix Format (gpt-4.1-mini, temperature: 0) on Parse Lead Score JSON.
-• AI Meeting Notes: 3 x 5000 ms retries; Execute once off on Insert row; on for Send a message.
-• AI Customer Support & Order Ops Agent: 3 x 5000 ms retries (On Error: Stop Workflow) on the AI Agent, Get row(s), Log Escalation Ticket, and Email Support Alert; order_id + reason duplicate-escalation guard (Escalations Get row(s) with Always Output Data: ON -> If check routing duplicates straight to Respond Escalated).
-• Multi-Agent Front-Door Router: 3 x 5000 ms retries on Classify Intent and Log Router Trace (On Error: Continue), plus native Execute Sub-workflow calls for Call Sales Agent, Call Support Agent, and Call RAG Knowledge Agent (On Error: Stop Workflow).
-• AI Knowledge-Base RAG Agent: 3 x 5000 ms retries (On Error: Stop Workflow) on Knowledge Base RAG Agent.
-• Eval & Regression Test Runner (v1.0): Kept manual-only; 3 x 5000 ms retries (On Error: Stop Workflow) on Search records, HTTP Request (saved Header Auth account), and Airtable Update1.
-• Global Error Alert Handler: 3 x 5000 ms retries with On Error: Continue on Send a message (Gmail) and Send a text message (Telegram) so a Gmail outage never blocks Telegram alerts. All live workflows link to Global Error Alert Handler-Husseini.
+
+- AI Knowledge-Base RAG Agent (AI Knowledge-Base RAG Agent - Husseini.json, 10.83 KB): Accepts {"message": "..."} on /webhook/b9b7f5f6-e88a-4266-9489-9f1dd52af898 and escapes newlines/quotes in Return RAG Answer via JSON.stringify($json.output ?? $json.answer ?? "") (200 OK verified in 7,167 ms).
+- Smart Invoice Processing & Approval (Smart Invoice Processing & Approval System-Husseini.json, 31.39 KB): Supports both PDF uploads (via If1 MIME check + Extract from PDF + text chain) and PNG/JPG images, with binary re-attachment (Invoice_File) before Gmail delivery.
+- AI Meeting Notes & Action-Item Extractor (AI Meeting Notes & Action-Item Extractor-Husseini.json, 10.45 KB): Outputs exact "TBD" when owner or deadline is omitted and bare "Low"/"Medium"/"High" (default "Medium") for priority across both Meeting Action Items AI rows and the HTML recap email.
+- Smart Invoice: Safe number/string parsing, invoice_number duplicate guard, and 3 x 5000 ms retries on Qualify & Score Lead (AI) and Auto-Fix Format (gpt-4.1-mini, temperature: 0) on Parse Lead Score JSON.
+- AI Lead Pipeline: Test domain redirect to a placeholder test address on both gate nodes, 3 x 5000 ms retries on Qualify & Score Lead (AI), and Auto-Fix Format (gpt-4.1-mini, temperature: 0) on Parse Lead Score JSON.
+- AI Meeting Notes: 3 x 5000 ms retries; Execute once off on Insert row; On for Send a message.
+- AI Customer Support & Order Ops Agent: 3 x 5000 ms retries (On Error: Stop Workflow) on the AI Agent, Get row(s), Log Escalation Ticket, and Email Support Alert; order_id + reason duplicate-escalation guard (Escalations Get row(s) with Always Output Data: ON -> If check routing duplicates straight to Respond Escalated).
+- Multi-Agent Front-Door Router: 3 x 5000 ms retries on Classify Intent and Log Router Trace (On Error: Continue), plus native Execute Sub-workflow calls for Call Sales Agent, Call Support Agent, and Call RAG Knowledge Base Agent (On Error: Stop Workflow).
+- AI Knowledge-Base RAG Agent: 3 x 5000 ms retries (On Error: Stop Workflow) on Search records, HTTP Request (saved Header Auth account), and Airtable Update1.
+- Eval & Regression Test Runner (v1.0): Kept manual-only; 3 x 5000 ms retries.
+- Global Error Alert Handler: 3 x 5000 ms retries with On Error: Continue on Send a message (Gmail) and Send a text message (Telegram) so a Gmail outage never blocks Telegram alerts. All live workflows link to Global Error Alert Handler-Husseini.
 
 ### Messaging Front-Door Adapter & RAG Bridge (2026-12-22)
 
