@@ -4,14 +4,16 @@
     {
       "parameters": {
         "toolDescription": "Reads the full text content of a company website URL",
-        "url": "=https://r.jina.ai/{{ $('Lead Intake Webhook').item.json.body.company_website }}\n",
-        "options": {}
+        "url": "=https://r.jina.ai/{{ $('Prepare Target URL').item.json.target_url }}",
+        "options": {
+          "timeout": 6000
+        }
       },
       "type": "n8n-nodes-base.httpRequestTool",
       "typeVersion": 4.5,
       "position": [
-        1136,
-        480
+        1360,
+        368
       ],
       "id": "04e43d6b-697e-4cc0-abf1-68eb120077c9",
       "name": "read_website"
@@ -42,7 +44,7 @@
       "typeVersion": 2.2,
       "position": [
         320,
-        352
+        240
       ],
       "id": "cc3a0bdb-9e8f-4bfd-8eb7-b4ddd2a77ce7",
       "name": "Check Duplicate Email (Airtable)",
@@ -137,7 +139,7 @@
       "typeVersion": 2.2,
       "position": [
         768,
-        256
+        144
       ],
       "id": "e035cf24-83f7-4d59-86ec-41202663e535",
       "name": "Create Lead Record (Airtable)",
@@ -153,17 +155,18 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Lead Name: {{ $('Normalize Lead Input').first().json.body.name }}\nEmail: {{ $('Normalize Lead Input').first().json.body.email }}\nCompany: {{ $('Normalize Lead Input').first().json.body.company || $('Normalize Lead Input').first().json.body.company_name || '' }}\nCompany Website: {{ $('Normalize Lead Input').first().json.body.company_website || '' }}\nMessage: {{ $('Normalize Lead Input').first().json.body.message || '' }}",
+        "text": "=Target URL: {{ $('Prepare Target URL').item.json.target_url }}",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "You are a senior B2B sales qualification analyst. Always call the read_website tool using the lead's Company Website URL before scoring. Score the lead from 1 to 100 based on company legitimacy, B2B fit, and automation intent. Set status to \"Hot\" if lead_score >= 75, \"Warm\" if 45-74, or \"Cold\" if < 45. Write a concise 2-sentence company_summary. Also write a warm, concise 3-sentence custom_email_body addressed to the lead's first name that references a specific detail from their website and invites them to book a 15-minute call at https://cal.com/khalid-alamin-s13whg/15min. Sign off as Khalid.\n\n"
+          "systemMessage": "You are a senior B2B sales qualification analyst. Check target_url before calling read_website: if target_url is empty, do NOT call read_website. If target_url is non-empty, call read_website at most once; if it fails, returns empty, or times out, do NOT retry. Score the lead from 1 to 100 based on company legitimacy, B2B fit, and automation intent using all available fields. Set status to \"Hot\" if lead_score >= 75, \"Warm\" if 45-74, or \"Cold\" if < 45. Write a concise 2-sentence company_summary. Also write a warm, concise 3-sentence custom_email_body addressed to the lead's first name. Return valid JSON only matching the output schema.",
+          "maxIterations": 3
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        1056,
-        256
+        1280,
+        144
       ],
       "id": "d4a64325-0f88-499e-ac59-0d6bd40ced85",
       "name": "Qualify & Score Lead (AI)",
@@ -185,8 +188,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        1008,
-        480
+        1232,
+        368
       ],
       "id": "599a35f9-6863-456e-a0e5-93d78c54adcd",
       "name": "GPT Lead Qualifier",
@@ -205,8 +208,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        1264,
-        480
+        1488,
+        368
       ],
       "id": "fa9b1a31-b33f-4498-a58f-05d153dfaab0",
       "name": "Parse Lead Score JSON"
@@ -339,8 +342,8 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        1456,
-        256
+        1840,
+        144
       ],
       "id": "56ffe606-5325-4a9b-b1cc-f30e1e198a1f",
       "name": "Update Lead Score (Airtable)",
@@ -414,8 +417,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        1680,
-        64
+        2064,
+        -48
       ],
       "id": "283df422-9560-4e92-9b65-7658cad7421b",
       "name": "Route by Lead Tier"
@@ -431,8 +434,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1904,
-        0
+        2288,
+        -112
       ],
       "id": "062f7a79-d0e1-462b-a373-a7c3cb3f8299",
       "name": "Telegram Hot Lead Alert",
@@ -458,8 +461,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2128,
-        288
+        2512,
+        176
       ],
       "id": "dcdd862f-5f2a-487e-8b76-dc1d28d02f4d",
       "name": "Send Polite Follow-Up Email",
@@ -486,8 +489,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2576,
-        80
+        4256,
+        96
       ],
       "id": "5fb61880-d882-427d-a70a-0cdbcddfee89",
       "name": "Send AI Outreach Email",
@@ -514,8 +517,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2128,
-        0
+        2512,
+        -112
       ],
       "id": "c66cdb7b-6761-42f6-839a-355241732d1b",
       "name": "Email Hot Lead Alert",
@@ -541,7 +544,7 @@
       "typeVersion": 2.3,
       "position": [
         -128,
-        448
+        336
       ],
       "id": "05ed886f-68b0-4e20-8a14-d5c3d4155746",
       "name": "Lead Intake Webhook",
@@ -582,7 +585,7 @@
       "typeVersion": 2.4,
       "position": [
         544,
-        352
+        240
       ],
       "id": "2266128a-968f-4c5e-aeab-2b8a0cff53d0",
       "name": "Is New Lead?"
@@ -596,8 +599,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1680,
-        288
+        2064,
+        176
       ],
       "id": "e54f22a5-9fda-46ae-8bec-dc5471c24741",
       "name": "Return Lead Status JSON"
@@ -612,33 +615,33 @@
       "typeVersion": 1.5,
       "position": [
         768,
-        448
+        336
       ],
       "id": "a046885f-a845-4235-ad3f-b08051fd1a29",
       "name": "Return Duplicate Response"
     },
     {
       "parameters": {
-        "jsCode": "const TEST_MODE = false;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst clean = (v) => String(v ?? \"\").replace(/^=+/, \"\").trim();\n\nconst leadFields = $('Update Lead Score (Airtable)').first().json.fields || {};\nconst body = $('Normalize Lead Input').first().json.body || {};\n\nconst originalTo = clean(leadFields.Email || body.email || body.sender || \"\");\nconst leadName = clean(leadFields.Name || body.name || \"your team\");\nconst originalSubject = `Quick idea for ${leadName}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\.|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: clean(redirect ? SAFE_INBOX : originalTo),\n    sendSubject: clean(redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject),\n  },\n}];"
+        "jsCode": "const TEST_MODE = true;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst clean = (v) => String(v ?? \"\").replace(/^=+/, \"\").trim();\n\nconst leadFields = $('Update Lead Score (Airtable)').first().json.fields || {};\nconst body = $('Normalize Lead Input').first().json.body || {};\n\nconst originalTo = clean(leadFields.Email || body.email || body.sender || \"\");\nconst leadName = clean(leadFields.Name || body.name || \"your team\");\nconst originalSubject = `Quick idea for ${leadName}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\.|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: clean(redirect ? SAFE_INBOX : originalTo),\n    sendSubject: clean(redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject),\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2352,
-        0
+        2736,
+        -112
       ],
       "id": "511541e7-ab27-4df4-a055-ccc00e49e810",
       "name": "Test Mode Gate - Outreach"
     },
     {
       "parameters": {
-        "jsCode": "const TEST_MODE = false;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst clean = (v) => String(v ?? \"\").replace(/^=+/, \"\").trim();\n\nconst fields = $('Update Lead Score (Airtable)').item.json.fields || {};\nconst body = $('Normalize Lead Input').item.json.body || {};\n\nconst originalTo = clean(fields.Email || body.email || body.sender || \"\");\nconst leadName = clean(fields.Name || body.name || originalTo.split(\"@\")[0] || \"there\");\nconst originalSubject = `Thanks for reaching out, ${leadName}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\.|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: clean(redirect ? SAFE_INBOX : originalTo),\n    sendSubject: clean(redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject),\n  },\n}];"
+        "jsCode": "const TEST_MODE = true;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst clean = (v) => String(v ?? \"\").replace(/^=+/, \"\").trim();\n\nconst fields = $('Update Lead Score (Airtable)').item.json.fields || {};\nconst body = $('Normalize Lead Input').item.json.body || {};\n\nconst originalTo = clean(fields.Email || body.email || body.sender || \"\");\nconst leadName = clean(fields.Name || body.name || originalTo.split(\"@\")[0] || \"there\");\nconst originalSubject = `Thanks for reaching out, ${leadName}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\.|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: clean(redirect ? SAFE_INBOX : originalTo),\n    sendSubject: clean(redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject),\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1904,
-        288
+        2288,
+        176
       ],
       "id": "bc4a4239-6152-457f-bcd8-0e42bb6d2b9a",
       "name": "Test Mode Gate - Polite"
@@ -651,7 +654,7 @@
       "typeVersion": 1.3,
       "position": [
         -128,
-        256
+        144
       ],
       "id": "65500f03-5780-4ba9-b840-b7e40b50b6bb",
       "name": "When Executed by Another Workflow"
@@ -674,7 +677,7 @@
       "typeVersion": 3.5,
       "position": [
         96,
-        352
+        240
       ],
       "id": "9b069e81-5d85-4476-8ffa-538f903ab733",
       "name": "Normalize Lead Input"
@@ -695,8 +698,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        1200,
-        688
+        1568,
+        576
       ],
       "id": "5bf72006-c14e-4405-81c0-c199de6c92df",
       "name": "OpenAI Chat Model",
@@ -706,6 +709,213 @@
           "name": "OpenAI-Husseini Cloud"
         }
       }
+    },
+    {
+      "parameters": {
+        "content": "### Deduplicates and scores incoming leads, updates Airtable by record ID, alerts on hot leads, and gates outreach behind test mode.",
+        "height": 112
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -336
+      ],
+      "id": "63e0ad90-0f96-4486-8a87-e6ca4215cc2d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3ec50f34-879c-4de8-9e7b-7034ffb61a2c",
+              "name": "target_url",
+              "value": "={{ (() => {   const email = ($json.fields?.Email || $json.email || '').toLowerCase().trim();   const domain = email.split('@')[1] || '';   const free = ['gmail.com','googlemail.com','yahoo.com','outlook.com','hotmail.com','live.com','icloud.com','proton.me','protonmail.com','aol.com'];   if (!domain || free.includes(domain)) return '';   const raw = ($json.fields?.Website || $json.company_website || `https://${domain}`).trim();   return raw.startsWith('http') ? raw : `https://${raw}`; })() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        992,
+        144
+      ],
+      "id": "fba2353f-d861-4d15-807f-8d352fb5a1ed",
+      "name": "Prepare Target URL"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "cGjKhbcEY8XdQHmv",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/cGjKhbcEY8XdQHmv",
+          "cachedResultName": "AI Knowledge-Base RAG Agent - Husseini"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        3184,
+        -32
+      ],
+      "id": "779c46c3-df7d-42a9-b3f2-54d464acaa89",
+      "name": "Enrich Lead with KB RAG"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ae25fa85-a3a8-41c5-8863-16945c40358c",
+              "name": "question",
+              "value": "={{ `Lead company: ${$('Normalize Lead Input').first().json.body?.company || $('Normalize Lead Input').first().json.company || ''}. Summary: ${$('Qualify & Score Lead (AI)').item.json.output.company_summary || ''}. Inquiry: ${$('Normalize Lead Input').first().json.body?.message || $('Normalize Lead Input').first().json.message || ''}. Find relevant company services, pricing, and case studies.` }}",
+              "type": "string"
+            },
+            {
+              "id": "82872c60-b548-4128-9251-ae89286f5ab2",
+              "name": "query",
+              "value": "={{ $json.question }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2960,
+        -32
+      ],
+      "id": "97af696c-7709-4e72-9f6c-e614ec859623",
+      "name": "Prepare RAG Query"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e74d46d-d341-4f52-a347-9656c5f5e850",
+              "name": "record_id",
+              "value": "={{ $('Create Lead Record (Airtable)').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "73ec59e8-b4dc-4dc3-8ed3-3638464a59c5",
+              "name": "lead_name",
+              "value": "={{ $('Normalize Lead Input').first().json.body?.name || $('Normalize Lead Input').first().json.name || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "b4cf9ac2-e188-4a14-a915-e014bd65cdff",
+              "name": "lead_email",
+              "value": "={{ $('Normalize Lead Input').first().json.body?.email || $('Normalize Lead Input').first().json.email || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "2ab4d1ba-a16f-4679-a9a2-bfffde21d822",
+              "name": "tier",
+              "value": "={{ $('Qualify & Score Lead (AI)').item.json.output.status }}",
+              "type": "string"
+            },
+            {
+              "id": "60bde32a-56cd-4969-9ec0-6ab0195ce74f",
+              "name": "draft_message",
+              "value": "={{ $('Qualify & Score Lead (AI)').item.json.output.custom_email_body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3552,
+        112
+      ],
+      "id": "c54a6fc4-e136-419e-ae6b-71ffce5eaa42",
+      "name": "Prepare Approval Input"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "egbn6AvYe5dyX1YW",
+          "mode": "id",
+          "cachedResultUrl": "/workflow/egbn6AvYe5dyX1YW"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        3776,
+        112
+      ],
+      "id": "e049f55d-0a10-47a2-9e62-6c04dfb8f0b9",
+      "name": "Request Human Approval"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a69faf5f-2ee2-498d-8373-62fb58827111",
+              "leftValue": "={{ $json.approved === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        4000,
+        112
+      ],
+      "id": "dcdcd985-968a-4071-b8e8-29ea1c9e3371",
+      "name": "Outreach Approved?"
     }
   ],
   "pinData": {},
@@ -736,7 +946,7 @@
       "main": [
         [
           {
-            "node": "Qualify & Score Lead (AI)",
+            "node": "Prepare Target URL",
             "type": "main",
             "index": 0
           }
@@ -803,7 +1013,7 @@
         ],
         [
           {
-            "node": "Send AI Outreach Email",
+            "node": "Prepare RAG Query",
             "type": "main",
             "index": 0
           }
@@ -872,7 +1082,7 @@
       "main": [
         [
           {
-            "node": "Send AI Outreach Email",
+            "node": "Prepare RAG Query",
             "type": "main",
             "index": 0
           }
@@ -922,6 +1132,72 @@
           }
         ]
       ]
+    },
+    "Prepare Target URL": {
+      "main": [
+        [
+          {
+            "node": "Qualify & Score Lead (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare RAG Query": {
+      "main": [
+        [
+          {
+            "node": "Enrich Lead with KB RAG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Lead with KB RAG": {
+      "main": [
+        [
+          {
+            "node": "Prepare Approval Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Approval Input": {
+      "main": [
+        [
+          {
+            "node": "Request Human Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Human Approval": {
+      "main": [
+        [
+          {
+            "node": "Outreach Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outreach Approved?": {
+      "main": [
+        [
+          {
+            "node": "Send AI Outreach Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -933,7 +1209,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "019aaf0f-aa9c-44ac-be2d-7f6b012b17a3",
+  "versionId": "fa533174-ca9f-45fe-8637-4f79eaa8782f",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
