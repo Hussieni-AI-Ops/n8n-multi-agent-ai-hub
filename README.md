@@ -18,7 +18,7 @@ Visitors and operators can test intent classification without touching n8n or ex
 
 ## 2. Intent Routing & Knowledge-Base Retrieval
 
-`Multi-Agent Front-Door Router - Husseini` (`QGbIK5VyPo9K1dS6`) validates incoming payloads, reads environment settings (`env`, `base_url`, and webhook paths) from a centralized `Config` node, classifies intent with `gpt-4.1-mini` (`temp 0`), dispatches child agents over native `Execute Sub-workflow` nodes (`Source: Database`), and normalizes branch outputs through `Edit Fields1` (`sales` / `sales_lead_agent`), `Edit Fields2` (`support` / `support_ops_agent`), and `Edit Fields3` (`rag` / `knowledge_base_rag`). Each branch stamps `status: success` with `Include Other Input Fields` enabled and feeds `Return Routed Response` (`First Incoming Item`). Knowledge retrieval runs on Supabase `pgvector` (`documents` table, `match_documents` RPC function, OpenAI `text-embedding-3-small`, `1536` dimensions) and returns `status`, `agent`, and `answer` via `Format RAG Output`.
+`Multi-Agent Front-Door Router - Husseini` validates incoming payloads, reads environment settings (`env`, `base_url`, and webhook paths) from a centralized `Config` node, classifies intent with `gpt-4.1-mini` (`temp 0`), dispatches child agents over native `Execute Sub-workflow` nodes (`Source: Database`), and normalizes branch outputs through `Edit Fields1` (`sales` / `sales_lead_agent`), `Edit Fields2` (`support` / `support_ops_agent`), and `Edit Fields3` (`rag` / `knowledge_base_rag`). Each branch stamps `status: success` with `Include Other Input Fields` enabled and feeds `Return Routed Response` (`First Incoming Item`). Knowledge retrieval runs on Supabase `pgvector` (`documents` table, `match_documents` RPC function, OpenAI `text-embedding-3-small`, `1536` dimensions) and returns `status`, `agent`, and `answer` via `Format RAG Output`.
 
 <img src="02-front-door-router-rag-execution.jpg" alt="Front-Door Router and RAG Execution" width="90%" />
 
@@ -26,7 +26,7 @@ Visitors and operators can test intent classification without touching n8n or ex
 
 ## 3. Automated Sales Lead Qualification
 
-Qualified sales inquiries flow into `AI Lead Pipeline - Husseini` (`skfakNpWw67vLO4P`), which normalizes both webhook and sub-workflow payloads through `Normalize Lead Input` (`$json.body ?? $json`), checks for duplicate emails, scores company fit and urgency with `Retry On Fail` (`3 x 5000 ms`) and `Auto-Fix Format` (`gpt-4.1-mini`, temperature `0`) on `Parse Lead Score JSON`, updates the CRM record, triggers alerts for high-priority leads, and queues follow-up communication.
+Qualified sales inquiries flow into `AI Lead Pipeline - Husseini`, which normalizes both webhook and sub-workflow payloads through `Normalize Lead Input` (`$json.body ?? $json`), checks for duplicate emails, scores company fit and urgency with `Retry On Fail` (`3 x 5000 ms`) and `Auto-Fix Format` (`gpt-4.1-mini`, temperature `0`) on `Parse Lead Score JSON`, updates the CRM record, triggers alerts for high-priority leads, and queues follow-up communication.
 
 <img src="06-sales-lead-pipeline-execution.jpg" alt="Sales Lead Pipeline Execution" width="90%" />
 
@@ -34,7 +34,7 @@ Qualified sales inquiries flow into `AI Lead Pipeline - Husseini` (`skfakNpWw67v
 
 ## 4. Automated Regression Suite (`8 / 8 PASS` · `20,905 ms`)
 
-`Eval & Regression Test Runner (v1.0) - Husseini` (`uuSZKYJCDtCe8MR3`) generates dynamic timestamped emails in `Prepare Dynamic Inputs`, records per-request timing in `Stamp Start` before each HTTP call, and grades explicit route priority inside `Assert & Grade`.
+`Eval & Regression Test Runner (v1.0) - Husseini, generates dynamic timestamped emails in `Prepare Dynamic Inputs`, records per-request timing in `Stamp Start` before each HTTP call, and grades explicit route priority inside `Assert & Grade`.
 
 <img src="07-eval-regression-runner.jpg" alt="Eval and Regression Test Runner" width="90%" />
 
@@ -98,40 +98,40 @@ Webhook endpoints (for `POST` clients and Live Webhook Mode; `x-api-key` header 
 - **Multi-Agent Front-Door Router Webhook (`POST`, requires `x-api-key` header):** `https://husseini.app.n8n.cloud/webhook/8cdb66f2-8528-4003-b905-64ac2ffb5a74`
 
 
-| Workflow | Exported File | ID | Role |
-| :--- | :--- | :--- | :--- |
-| `Multi-Agent Front-Door Router - Husseini` | `Multi-Agent Front-Door Router - Husseini.json` | `QGbIK5VyPo9K1dS6` | Unified intent router, `Config` node, native `Execute Sub-workflow` dispatch & response normalizer |
-| `Eval & Regression Test Runner (v1.0) - Husseini` | `Eval & Regression Test Runner (v1.0) - Husseini.json` | `uuSZKYJCDtCe8MR3` | Automated 8-case regression & latency runner |
-| `Global Error Alert Handler-Husseini` | `Global Error Alert Handler-Husseini.json` | `xt1DDX75McJR5JBh` | Runtime failure capture across live workflows |
-| `Smart Invoice Processing & Approval` | `Smart Invoice Processing & Approval System-Hussieni.json` | `Y4PxTtis6kqGVr5k` | Invoice/receipt extraction & approval routing |
-| `AI Meeting Notes & Action-Item Extractor` | `AI Meeting Notes & Action-Item Extractor-Husseini.json` | `WwMCTcKYAN0nPQv3` | Meeting notes to structured action items |
-| `AI Knowledge-Base RAG Agent - Husseini` | `AI Knowledge-Base RAG Agent - Husseini.json` | `cGjKhbcEY8XdQHmv` | Supabase `pgvector` retrieval (`documents` / `match_documents`) & `Format RAG Output` |
-| `AI Customer Support & Order Ops Agent - Husseini` | `AI Customer Support & Order Ops Agent - Husseini.json` | `QxFpQuIl7UWVObsC` | `Normalize Support Input` & downstream handler for `support` / `support_ops_agent` |
-| `AI Lead Pipeline - Husseini` | `AI Lead Pipeline - Husseini.json` | `skfakNpWw67vLO4P` | `Normalize Lead Input` & downstream handler for `sales` / `sales_lead_agent` |
+| Workflow | Exported File | Role |
+| --- | --- | --- |
+| `Multi-Agent Front-Door Router - Husseini` | `Multi-Agent Front-Door Router - Husseini.json` | Unified intent router, `Config` node, native `Execute Sub-workflow` dispatch & response normalizer |
+| `Eval & Regression Test Runner (v1.0) - Husseini` | `Eval & Regression Test Runner (v1.0) - Husseini.json` | Automated 8-case regression & latency runner |
+| `Global Error Alert Handler-Husseini` | `Global Error Alert Handler-Husseini.json` | Runtime failure capture across live workflows |
+| `Smart Invoice Processing & Approval` | `Smart Invoice Processing & Approval System-Husseini.json` | Invoice/receipt extraction & approval routing |
+| `AI Meeting Notes & Action-Item Extractor` | `AI Meeting Notes & Action-Item Extractor-Husseini.json` | Meeting notes to structured action items |
+| `AI Knowledge-Base RAG Agent - Husseini` | `AI Knowledge-Base RAG Agent - Husseini.json` | Supabase `pgvector` retrieval (`documents` / `match_documents`) & `Format RAG Output` |
+| `AI Customer Support & Order Ops Agent - Husseini` | `AI Customer Support & Order Ops Agent - Husseini.json` | `Normalize Support Input` & downstream handler for `support` / `support_ops_agent` |
+| `AI Lead Pipeline - Husseini` | `AI Lead Pipeline - Husseini.json` | `Normalize Lead Input` & downstream handler for `sales` / `sales_lead_agent` |
 
 ### Hardening Updates (2026-12-21)
-- **AI Knowledge-Base RAG Agent (`AI Knowledge-Base RAG Agent - Husseini.json`, 10.83 KB):** Accepts `{"message": "..."}` on `POST /webhook/b9b7f5f6-e88a-42d6-9489-9f1dd32af898` and escapes newlines/quotes in `Return RAG Answer` via `JSON.stringify($json.output ?? $json.answer ?? "")` (`200 OK` verified in `7,167 ms`).
-
-• Smart Invoice Processing & Approval (Smart Invoice Processing & Approval System-Hussieni.json, 31.39 KB): Supports both PDF uploads (via If1 MIME check + Extract From PDF + text chain) and PNG/JPG images, with binary re-attachment (Invoice_File) before Gmail delivery.
+• AI Knowledge-Base RAG Agent (AI Knowledge-Base RAG Agent - Husseini.json, 10.83 KB): Accepts {"message":"..."} on POST /webhook/b9b7f5f6-e88a-4266-9489-9f1dd52af898 and escapes newlines/quotes in Return RAG Answer via JSON.stringify($json.output ?? $json.answer ?? "") (200 OK verified in 7,167 ms).
+• Smart Invoice Processing & Approval (Smart Invoice Processing & Approval System-Husseini.json, 31.39 KB): Supports both PDF uploads (via If1 MIME check + Extract from PDF + text chain) and PNG/JPG images, with binary re-attachment (Invoice_File) before Gmail delivery.
 • AI Meeting Notes & Action-Item Extractor (AI Meeting Notes & Action-Item Extractor-Husseini.json, 10.45 KB): Outputs exact "TBD" when owner or deadline is omitted and bare "Low"/"Medium"/"High" (default "Medium") for priority across both Meeting Action Items AI rows and the HTML recap email.
-- **Smart Invoice (`Y4PxTtis6kqGVr5k`)**: Safe number/string parsing, `invoice_number` duplicate guard, and `3 x 5000 ms` retries.
-- **AI Lead Pipeline (`skfakNpWw67vLO4P`)**: `.test` domain redirect to `hussieni.aiops@gmail.com` on both gate nodes, `3 x 5000 ms` retries on `Send a message` and `Qualify & Score Lead (AI)`, and `Auto-Fix Format` (`gpt-4.1-mini`, temperature `0`) on `Parse Lead Score JSON`.
-- **AI Meeting Notes (`WwMCTcKYAN0nPQv3`)**: `3 x 5000 ms` retries (`Execute Once` off on `Insert row`, on for `Send a message`).
-- **AI Customer Support & Order Ops Agent (`QxFpQuIl7UWVObsC`)**: `3 x 5000 ms` retries (`On Error: Stop Workflow`) on the AI Agent, `Get row(s)`, `Log Escalation Ticket`, and `Email Support Escalation Alert`; `order_id` + `reason` duplicate-escalation guard (`Escalations` `Get row(s)` with `Always Output Data: ON` -> `If` check routing duplicates straight to `Respond Escalated`).
-- **Multi-Agent Front-Door Router (`QGbIK5VyPo9K1dS6`)**: `3 x 5000 ms` retries on `Classify Intent` and `Log Router Trace` (`On Error: Continue`), plus native `Execute Sub-workflow` calls for `Call Sales Agent`, `Call Support Agent`, and `Call RAG Knowledge Agent` (`On Error: Stop Workflow`).
-- **AI Knowledge-Base RAG Agent (`cGjKhbcEY8XdQHmv`)**: `3 x 5000 ms` retries (`On Error: Stop Workflow`) on `Knowledge Base RAG Agent`.
-- **Eval & Regression Test Runner (v1.0) (`uuSZKYJCDtCe8MR3`)**: Kept manual-only; `3 x 5000 ms` retries (`On Error: Stop Workflow`) on `Search records`, `HTTP Request` (saved `Header Auth account`), and `Airtable Update1`.
-- **Global Error Alert Handler (`xt1DDX75McJR5JBh`)**: `3 x 5000 ms` retries with `On Error: Continue` on `Send a message` (Gmail) and `Send a text message` (Telegram) so a Gmail outage never blocks Telegram alerts. All live workflows link to `Global Error Alert Handler-Husseini`.
+• Smart Invoice: Safe number/string parsing, invoice_number duplicate guard, and 3 x 5000 ms retries.
+• AI Lead Pipeline: Test domain redirect to husseini.aiops@gmail.com on both gate nodes, 3 x 5000 ms retries on Send a message and Qualify & Score Lead (AI), and Auto-Fix Format (gpt-4.1-mini, temperature 0) on Parse Lead Score JSON.
+• AI Meeting Notes: 3 x 5000 ms retries; Execute once off on Insert row; on for Send a message.
+• AI Customer Support & Order Ops Agent: 3 x 5000 ms retries (On Error: Stop Workflow) on the AI Agent, Get row(s), Log Escalation Ticket, and Email Support Alert; order_id + reason duplicate-escalation guard (Escalations Get row(s) with Always Output Data: ON -> If check routing duplicates straight to Respond Escalated).
+• Multi-Agent Front-Door Router: 3 x 5000 ms retries on Classify Intent and Log Router Trace (On Error: Continue), plus native Execute Sub-workflow calls for Call Sales Agent, Call Support Agent, and Call RAG Knowledge Agent (On Error: Stop Workflow).
+• AI Knowledge-Base RAG Agent: 3 x 5000 ms retries (On Error: Stop Workflow) on Knowledge Base RAG Agent.
+• Eval & Regression Test Runner (v1.0): Kept manual-only; 3 x 5000 ms retries (On Error: Stop Workflow) on Search records, HTTP Request (saved Header Auth account), and Airtable Update1.
+• Global Error Alert Handler: 3 x 5000 ms retries with On Error: Continue on Send a message (Gmail) and Send a text message (Telegram) so a Gmail outage never blocks Telegram alerts. All live workflows link to Global Error Alert Handler-Husseini.
 
 ### Messaging Front-Door Adapter & RAG Bridge (2026-12-22)
 
-- Messaging Front-Door Adapter (Messaging Front-Door Adapter - Husseini.json, 3.95 KB): Added a 4-node Telegram wrapper (Telegram Trigger -> Edit Fields -> Execute Sub-workflow -> Send a text message) that packs incoming messages into requestBody (channel, sender, message), calls Multi-Agent Front-Door Router - Husseini (QGbIK5VyPo9K1dS6), attaches Global Error Alert Handler-Husseini (xt1DDX75McJR5JBh), and sends replies back with Append n8n Attribution disabled.
-- Multi-Agent Front-Door Router (Multi-Agent Front-Door Router - Husseini.json, QGbIK5VyPo9K1dS6, 26.62 KB): Added an Edit Fields bridge node (Include Other Input Fields enabled) on the knowledge_base branch before Call RAG Knowledge Agent to restore message and query from the initial Edit Fields node after Classify Intent runs; verified live end-to-end refund-policy Q&A in Telegram (Husseini Lead Alerts) without editing child RAG, Sales, or Support workflows.
+• Messaging Front-Door Adapter (Messaging Front-Door Adapter - Husseini.json, 3.95 KB): Added a 4-node Telegram wrapper (Telegram Trigger -> Edit Fields -> Execute Sub-workflow -> Send a text message) that packs incoming messages into requestBody (channel, sender, message), calls Multi-Agent Front-Door Router - Husseini, attaches Global Error Alert Handler-Husseini, and sends replies back with Append n8n Attribution disabled.
+• Multi-Agent Front-Door Router (Multi-Agent Front-Door Router - Husseini.json, 26.62 KB): Added an Edit Fields bridge node (Include Other Input Fields enabled) on the knowledge-base branch before Call RAG Knowledge Agent to restore message and query from the initial Edit Fields node after Classify Intent runs; verified live end-to-end refund-policy Q&A in Telegram (Husseini Lead Alerts) without editing child RAG, Sales, or Support workflows.
 
-### Email & CRM Webhook Front-Door Adapters (2026-12-23)
-- Published `Email Front-Door Adapter` (`rJVUSraQ3gvAohUH`, `Email Front-Door Adapter.json`, 5.08 KB): 4-node Gmail wrapper (`Gmail Trigger` polling every 5 minutes, `Max Emails per Poll: 1`, `Simplify` off, loop/platform search filter -> `Edit Fields` normalizing `requestBody` `{ channel, sender, message }` and collapsing quoted/whitespace text -> `Execute Sub-workflow` calling `Multi-Agent Front-Door Router - Husseini` (`QGbIK5VyPo9K1dS6`) -> `Gmail` `Draft -> Create` threaded reply), wired to `Global Error Alert Handler-Husseini` (`xt1DDX75McJR5JBh`).
-- Published `CRM Webhook Front-Door Adapter - Husseini` (`7M7ZuJCyKZ2BISAQ`): 4-node authenticated webhook wrapper (`Webhook` `POST` at `/webhook/crm-front-door` guarded by `Header Auth` / `x-api-key` -> `Edit Fields` mapping `crm_source`, `contact_email`/`contact_id`, and `subject`/`note`/`message` into `requestBody` `{ channel, sender, message }` -> `Execute Sub-workflow` calling `Multi-Agent Front-Door Router - Husseini` (`QGbIK5VyPo9K1dS6`) -> `Respond to Webhook` returning `{ ok: true, channel, sender, reply }` with nullish fallback across RAG text replies and structured Sales/Support objects), wired to `Global Error Alert Handler-Husseini` (`xt1DDX75McJR5JBh`).
-- Verified authenticated `POST` (`200 OK`, `17577 ms`, `route: "sales"`, `agent: "sales_lead_agent"`) and unauthenticated rejection (`403 Forbidden`, `1151 ms`) in Hoppscotch without modifying child workflows, and removed the synthetic Airtable test record afterward.
+Email & CRM Front-Door Adapters (2026-12-23)
+
+• Published Email Front-Door Adapter (Email Front-Door Adapter.json, 5.08 KB): 4-node Gmail wrapper (Gmail Trigger polling every 5 minutes, Max Emails per Poll: 1, Simplify off, loop/platform search filter -> Edit Fields normalizing requestBody { channel, sender, message } and collapsing quoted/whitespace text -> Execute Sub-workflow calling Multi-Agent Front-Door Router - Husseini -> Gmail Draft -> Create threaded reply), wired to Global Error Alert Handler-Husseini.
+• Published CRM Webhook Front-Door Adapter - Husseini: 4-node authenticated webhook wrapper (Webhook POST at /webhook/crm-front-door guarded by Header Auth x-api-key -> Edit Fields mapping crm_source, contact_email/contact_id, and subject/note/message into requestBody { channel, sender, message } -> Execute Sub-workflow calling Multi-Agent Front-Door Router - Husseini -> Respond to Webhook returning { ok: true, channel, sender, reply } with nullish fallback across RAG text replies and structured Sales/Support objects), wired to Global Error Alert Handler-Husseini.
+• Verified authenticated POST (200 OK, 17577 ms, route: "sales", agent: "sales_lead_agent") and unauthenticated rejection (403 Forbidden, 1151 ms) in Hoppscotch without modifying child workflows, and removed the synthetic Airtable test record afterward.
 
 Cross-Channel Routing & Lead Pipeline Polish (2026-12-23)
 
