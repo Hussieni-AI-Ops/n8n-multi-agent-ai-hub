@@ -759,6 +759,12 @@
               "name": "message",
               "value": "={{\n  (\n    ($('When Executed by Another Workflow').isExecuted && (\n      $('When Executed by Another Workflow').item.json.requestBody?.message ||\n      $('When Executed by Another Workflow').item.json.body?.requestBody?.message ||\n      $('When Executed by Another Workflow').item.json.body?.message ||\n      $('When Executed by Another Workflow').item.json.message\n    )) ||\n    ($('Edit Fields').isExecuted && (\n      $('Edit Fields').item.json.requestBody?.message ||\n      $('Edit Fields').item.json.body?.requestBody?.message ||\n      $('Edit Fields').item.json.body?.message ||\n      $('Edit Fields').item.json.message\n    )) ||\n    ($('Front-Door Intake Webhook').isExecuted && (\n      $('Front-Door Intake Webhook').item.json.body?.message\n    )) ||\n    ''\n  )\n}}",
               "type": "string"
+            },
+            {
+              "id": "e2a92fac-aff9-4d7c-8335-6492a706e189",
+              "name": "name",
+              "value": "={{ ($('When Executed by Another Workflow').isExecuted && ($('When Executed by Another Workflow').item.json.requestBody?.name || $('When Executed by Another Workflow').item.json.name)) || ($('Edit Fields').isExecuted && ($('Edit Fields').item.json.requestBody?.name || $('Edit Fields').item.json.name)) || ($('Front-Door Intake Webhook').isExecuted && $('Front-Door Intake Webhook').item.json.body?.name) || '' }}",
+              "type": "string"
             }
           ]
         },
@@ -1055,7 +1061,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "12a956f4-0fb1-4f87-907e-48485b06e5a0",
+  "versionId": "2905c14a-af9e-4a61-bbe6-c5042e3c74f7",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
