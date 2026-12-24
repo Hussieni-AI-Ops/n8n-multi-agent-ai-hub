@@ -478,10 +478,10 @@
     },
     {
       "parameters": {
-        "sendTo": "={{ $json.sendTo }}",
-        "subject": "={{ $json.sendSubject }}",
+        "sendTo": "={{ ($('Normalize Lead Input').first().json.body?.email || $('Normalize Lead Input').first().json.email || '').trim() }}",
+        "subject": "={{ $('Qualify & Score Lead (AI)').first().json.output.custom_email_subject || `Following up on your inquiry — ${$('Normalize Lead Input').first().json.body?.company || $('Normalize Lead Input').first().json.company || 'Next Steps'}` }}",
         "emailType": "text",
-        "message": "={{ $('Qualify & Score Lead (AI)').item.json.output.custom_email_body }}\nBook a 30-minute discovery call by replying directly to this email or reaching me at hussieni.aiops@gmail.com with two times that work for you.\n\nBest regards,\nHusseini\n",
+        "message": "={{ $('Request Human Approval').first().json.draft_message || $('Qualify & Score Lead (AI)').first().json.output.custom_email_body }}\n\n",
         "options": {
           "appendAttribution": false
         }
@@ -895,7 +895,7 @@
           "conditions": [
             {
               "id": "a69faf5f-2ee2-498d-8373-62fb58827111",
-              "leftValue": "={{ $json.approved === true }}",
+              "leftValue": "={{ ($json.approved === true) && Boolean(($('Normalize Lead Input').first().json.body?.email || $('Normalize Lead Input').first().json.email || '').trim()) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -1209,7 +1209,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "d55f56e0-dad3-4652-8906-382a9eef81cb",
+  "versionId": "df284c31-45aa-495f-aa9b-c18ebc4dc059",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
