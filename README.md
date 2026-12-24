@@ -114,6 +114,22 @@ Webhook endpoints (for `POST` clients and Live Webhook Mode; `x-api-key` header 
 
 - Hardened AI Lead Pipeline - Husseini.json: skips free email domains via Prepare Target URL, caps read_website at 6000 ms, and limits Qualify & Score Lead (AI) to 3 iterations with strict JSON output.
 - Wired AI Knowledge-Base RAG Agent - Husseini.json and Human-in-the-Loop Approvals - Husseini.json on Hot and Warm leads before Send AI Outreach Email.
+- Removed the Schedule Trigger from Eval & Regression Test Runner (v1.0) - Husseini.json so it stays strictly manual-only and unpublished.
+
+## Built-In n8n Data Table Schemas
+
+Workflow .json exports do not include built-in n8n Data Table definitions or rows. Clean header-only CSV files (exported without system columns id, createdAt, or updatedAt) are stored in the repository root for fast workspace recovery:
+• Store Orders.csv (3 columns) — order lookup records for AI Customer Support & Order Ops Agent - Husseini.json
+• Escalations.csv (5 columns) — support escalation tracking
+• Expenses & Invoices AI.csv (13 columns) — invoice and expense extraction records
+• Meeting Action Items AI.csv (6 columns) — extracted meeting tasks for AI Meeting Notes & Action-Item Extractor-Hussieni.json
+
+### Restoring on a Fresh n8n Workspace
+
+- Open Data Tables in n8n, create each table with its matching name above, and use Import CSV with the corresponding .csv file from this repository.
+- Import each workflow .json via Import from File.
+- Reconnect credentials (OpenAI, Airtable, Gmail, Telegram, and Header Auth), since .json exports intentionally omit secret keys and tokens.
+- Confirm Error Workflow points to Global Error Alert Handler-Husseini in each active workflow's Settings, and leave Eval & Regression Test Runner (v1.0) - Husseini.json manual-only.
 
 ### Hardening Updates (2026-12-21)
 
