@@ -155,10 +155,10 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Lead Name: {{ $('Normalize Lead Input').first().json.body?.name || $('Normalize Lead Input').first().json.name || '' }}\nTarget URL: {{ $('Prepare Target URL').item.json.target_url }}",
+        "text": "=Lead Name: {{ $('Normalize Lead Input').first().json.body?.name || $('Normalize Lead Input').first().json.name || '' }}\nLead Email: {{ $('Normalize Lead Input').first().json.body?.email || $('Normalize Lead Input').first().json.email || '' }}\nLead Message: {{ $('Normalize Lead Input').first().json.body?.message || $('Normalize Lead Input').first().json.message || '' }}\nTarget URL: {{ $('Prepare Target URL').item.json.target_url }}",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "You are a senior B2B sales qualification analyst. Check target_url before calling read_website: if target_url is empty, do NOT call read_website. If target_url is non-empty, call read_website at most once; if it fails, returns empty, or times out, do NOT retry. Score the lead from 1 to 100 based on company legitimacy, B2B fit, and automation intent using all available fields. Set status to \"Hot\" if lead_score >= 75, \"Warm\" if 45-74, or \"Cold\" if < 45. Write a concise 2-sentence company_summary. Also write a warm, concise 3-sentence custom_email_body greeting the lead by their first name from Lead Name (or \"Hi there,\" if Lead Name is empty) — never use bracketed placeholders like [First Name]. Return valid JSON only matching the output schema.",
+          "systemMessage": "You are a senior B2B sales qualification analyst. Check target_url before calling read_website: if target_url is empty, do NOT call read_website. If target_url is non-empty, call read_website at most once; if it fails, returns empty, or times out, do NOT retry. Score the lead from 1 to 100 using all provided fields, weighting explicit buying intent (enterprise tier, seat count, pricing request, budget, timeline, or automation needs) up to 75 points on its own, and company/website fit as up to 25 bonus points. Do NOT penalize leads for missing target_url or free email domains when buying intent is clear. Set status to \"Hot\" if lead_score >= 75, \"Warm\" if 45–74, or \"Cold\" if < 45. Write a concise justification referencing the lead's message and any website findings.",
           "maxIterations": 3
         }
       },
@@ -635,7 +635,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const TEST_MODE = true;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst clean = (v) => String(v ?? \"\").replace(/^=+/, \"\").trim();\n\nconst fields = $('Update Lead Score (Airtable)').item.json.fields || {};\nconst body = $('Normalize Lead Input').item.json.body || {};\n\nconst originalTo = clean(fields.Email || body.email || body.sender || \"\");\nconst leadName = clean(fields.Name || body.name || originalTo.split(\"@\")[0] || \"there\");\nconst originalSubject = `Thanks for reaching out, ${leadName}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\.|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: clean(redirect ? SAFE_INBOX : originalTo),\n    sendSubject: clean(redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject),\n  },\n}];"
+        "jsCode": "const TEST_MODE = true;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst clean = (v) => String(v ?? \"\").replace(/^=+/, \"\").trim();\n\nconst fields = $('Update Lead Score (Airtable)').first().json.fields || {};\nconst body = $('Normalize Lead Input').first().json.body || {};\n\nconst originalTo = clean(fields.Email || body.email || body.sender || \"\");\nconst leadName = clean(fields.Name || body.name || originalTo.split(\"@\")[0] || \"there\");\nconst originalSubject = `Thanks for reaching out, ${leadName}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\.|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: clean(redirect ? SAFE_INBOX : originalTo),\n    sendSubject: clean(redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject),\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -895,7 +895,7 @@
           "conditions": [
             {
               "id": "a69faf5f-2ee2-498d-8373-62fb58827111",
-              "leftValue": "={{ ($json.approved === true) && Boolean(($('Normalize Lead Input').first().json.body?.email || $('Normalize Lead Input').first().json.email || '').trim()) }}",
+              "leftValue": "={{ (() => {\n  const email = ($('Normalize Lead Input').first().json.body?.email || $('Normalize Lead Input').first().json.email || '').trim().toLowerCase();\n  const domain = email.split('@')[1] || '';\n  const blocked = ['example.com', 'test.com', 'acmecorp.com', 'invalid'];\n  return $json.approved === true && email.includes('@') && domain.includes('.') && !blocked.some(d => domain === d || domain.endsWith('.' + d));\n})() }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -1209,7 +1209,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "df284c31-45aa-495f-aa9b-c18ebc4dc059",
+  "versionId": "3308d6f7-e85f-4db2-adbc-e593bbe579d2",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
