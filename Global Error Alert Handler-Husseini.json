@@ -6,8 +6,8 @@
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        0,
-        0
+        -368,
+        -192
       ],
       "id": "ff213011-7216-402a-8bd9-6c82ad9e441d",
       "name": "Error Trigger"
@@ -15,16 +15,16 @@
     {
       "parameters": {
         "sendTo": "hussieni.aiops@gmail.com",
-        "subject": "=🚨 n8n Failed: {{ $json.workflow.name }}",
+        "subject": "={{ `n8n Failed: ${String($json?.workflow?.name ?? 'Unknown workflow').replace(/[\\r\\n]+/g, ' ').trim()}`.slice(0, 180) }}",
         "emailType": "text",
-        "message": "=Workflow: {{ $json.workflow.name }} Failed Node: {{ $json.execution.lastNodeExecuted }} Error: {{ $json.execution.error.message }} Execution Link: {{ $json.execution.url }}",
+        "message": "={{ `Workflow: ${String($json?.workflow?.name ?? 'Unknown workflow').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 120)}\\nFailed Node: ${String($json?.execution?.lastNodeExecuted ?? 'Unknown node').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 120)}\\nError: ${String($json?.execution?.error?.message ?? $json?.execution?.error?.description ?? 'No error message provided').replace(/(Bearer\\s+[A-Za-z0-9._-]+|sk-[A-Za-z0-9_-]+)/gi, '[REDACTED]').trim().slice(0, 1500)}\\nExecution Link: ${String($json?.execution?.url ?? 'N/A').trim()}` }}",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        224,
-        0
+        -32,
+        -192
       ],
       "id": "f69694d2-5f41-444c-abe2-c351c2925bfa",
       "name": "Send a message",
@@ -42,14 +42,14 @@
     {
       "parameters": {
         "chatId": "9121899861",
-        "text": "=🚨 Workflow Error Alert\nWorkflow: {{ $('Error Trigger').item.json.workflow.name }}\nFailed Node: {{ $('Error Trigger').item.json.execution.lastNodeExecuted }}\nError: {{ $('Error Trigger').item.json.execution.error.message }}\n",
+        "text": "={{ `Workflow Error Alert\\nWorkflow: ${String($('Error Trigger').first().json?.workflow?.name ?? 'Unknown workflow').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 120)}\\nFailed Node: ${String($('Error Trigger').first().json?.execution?.lastNodeExecuted ?? 'Unknown node').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 120)}\\nError: ${String($('Error Trigger').first().json?.execution?.error?.message ?? $('Error Trigger').first().json?.execution?.error?.description ?? 'No error message provided').replace(/(Bearer\\s+[A-Za-z0-9._-]+|sk-[A-Za-z0-9_-]+)/gi, '[REDACTED]').trim()}`.slice(0, 4000) }}\n",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        448,
-        0
+        352,
+        -192
       ],
       "id": "5f1f408e-6923-458a-8a76-62b7fa764049",
       "name": "Send a text message",
@@ -63,6 +63,20 @@
         }
       },
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "### Sends retry-protected email and Telegram failure alerts whenever any connected workflow errors.",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -448
+      ],
+      "id": "5e0a3067-05a4-401e-ab0e-1623899aeea8",
+      "name": "Sticky Note"
     }
   ],
   "pinData": {},
@@ -95,7 +109,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "2f12a9a9-137c-4aed-bba0-bb6fc0e74e6b",
+  "versionId": "58ba1327-e1de-4776-bf14-8e18001b5aaf",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"

@@ -12,8 +12,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.3,
       "position": [
-        -240,
-        0
+        -416,
+        -160
       ],
       "id": "7fc039e4-495f-4323-b482-187b7959817b",
       "name": "Webhook",
@@ -44,7 +44,7 @@
             {
               "id": "de004e56-8cc8-4039-a4cd-9cd03f50995b",
               "name": "requestBody.message",
-              "value": "={{   [     $json.body?.subject ? `Subject: ${String($json.body.subject).trim()}` : '',     String($json.body?.note || $json.body?.message || '').trim()   ].filter(Boolean).join('\\n\\n') }}",
+              "value": "={{ [String($json.body?.subject ?? '').trim() ? `Subject: ${String($json.body.subject).trim()}` : '', String($json.body?.note ?? $json.body?.message ?? '').trim()].filter(Boolean).join('\\n\\n').slice(0, 3500) }}",
               "type": "string"
             }
           ]
@@ -54,8 +54,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        80,
-        0
+        -96,
+        -160
       ],
       "id": "70f1a6fc-4ab4-4d8f-93b5-f9742990896a",
       "name": "Edit Fields"
@@ -77,31 +77,52 @@
           "attemptToConvertTypes": false,
           "convertFieldsToString": true
         },
-        "options": {}
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
       },
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        368,
-        0
+        192,
+        -160
       ],
       "id": "5d527ad2-655e-4bfa-82cd-f11eee8d49f6",
-      "name": "Call 'Multi-Agent Front-Door Router - Husseini'"
+      "name": "Call 'Multi-Agent Front-Door Router - Husseini'",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{\n  {\n    ok: true,\n    channel: $('Edit Fields').item.json.requestBody.channel,\n    sender: $('Edit Fields').item.json.requestBody.sender,\n    reply: $json.output ?? $json.reply ?? $json.message ?? $json.response ?? $json\n  }\n}}",
+        "responseBody": "={{ { ok: true, channel: String($('Edit Fields').first().json?.requestBody?.channel ?? 'crm'), sender: String($('Edit Fields').first().json?.requestBody?.sender ?? ''), reply: String($json?.output ?? $json?.reply ?? $json?.message ?? 'Sorry, I could not process that right now. Please try again in a moment.').trim().slice(0, 4000) } }}",
         "options": {}
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        592,
-        0
+        512,
+        -160
       ],
       "id": "45c3be37-f38c-41f2-8c85-5755a55c5649",
       "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "### Accepts header-authenticated CRM payloads, normalizes contact and note fields, and returns structured router output.",
+        "height": 96
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -480
+      ],
+      "id": "49776a69-c9fe-462b-9211-dd65b83e8c70",
+      "name": "Sticky Note"
     }
   ],
   "pinData": {},
@@ -149,7 +170,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "59937a97-1e4f-4966-aa92-601152175183",
+  "versionId": "6085b6b6-bb9c-4ab5-bdda-37d984e4f1e1",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
