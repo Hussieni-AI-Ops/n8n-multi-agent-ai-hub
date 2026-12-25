@@ -31,7 +31,7 @@
             {
               "id": "08788505-4e82-4dc9-b998-3d8a2354e569",
               "name": "requestBody",
-              "value": "={{ { channel: \"telegram\", sender: String($json.message.chat.id), message: $json.message.text } }}",
+              "value": "={{ { channel: 'telegram', sender: String($json.message?.chat?.id ?? ''), message: String($json.message?.text ?? $json.message?.caption ?? '').trim().slice(0, 3500) } }}",
               "type": "object"
             }
           ]
@@ -64,7 +64,10 @@
           "attemptToConvertTypes": false,
           "convertFieldsToString": true
         },
-        "options": {}
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
       },
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
@@ -73,12 +76,16 @@
         0
       ],
       "id": "70bc67ff-0722-4214-b593-61f1bc563fe5",
-      "name": "Call 'Multi-Agent Front-Door Router - Husseini'"
+      "name": "Call 'Multi-Agent Front-Door Router - Husseini'",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
-        "text": "={{ typeof $json.output === 'string' ? $json.output : ($json.output?.answer || $json.output?.reply || $json.output?.response || $json.output?.output || $json.output?.message || JSON.stringify($json.output, null, 2)) }}",
+        "chatId": "={{ String($('Edit Fields').first().json.requestBody?.sender || $('Telegram Trigger').first().json.message?.chat?.id || '') }}",
+        "text": "={{ String(typeof $json.output === 'string' ? $json.output : ($json.output?.answer || $json.output?.reply || $json.output?.response || $json.output?.output || $json.output?.message || 'Sorry, I could not process that right now. Please try again in a moment.')).trim().slice(0, 4000) }}",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -92,12 +99,30 @@
       "id": "e12af09f-cdfa-4ae8-9672-0cd2e1764e27",
       "name": "Send a text message",
       "webhookId": "0254083a-e542-4cc3-aba6-64cd0be121ba",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
       "credentials": {
         "telegramApi": {
           "id": "mkVMfLPqgImj7g5O",
           "name": "Telegram account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "### Receives Telegram messages, normalizes sender and text, and replies directly from the shared router.",
+        "height": 96
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        -416
+      ],
+      "id": "a755e720-5417-494c-ade8-a529172a0124",
+      "name": "Sticky Note"
     }
   ],
   "pinData": {},
@@ -145,7 +170,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "7665f64c-144f-4f9d-aa02-18ed8ef4cdf2",
+  "versionId": "98dd48aa-d4d0-4aa6-b03a-93b623a88ed2",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"

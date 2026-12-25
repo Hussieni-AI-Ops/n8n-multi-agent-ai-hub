@@ -37,6 +37,11 @@
             {
               "fieldLabel": "Invoice File",
               "fieldType": "file"
+            },
+            {
+              "fieldLabel": "Demo Access Code",
+              "fieldType": "password",
+              "requiredField": true
             }
           ]
         },
@@ -45,8 +50,8 @@
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.8,
       "position": [
-        0,
-        768
+        -176,
+        784
       ],
       "id": "709c2b10-a489-4e93-b6f5-6ea3d8dd761c",
       "name": "On form submission",
@@ -77,7 +82,8 @@
       "id": "5f4dff64-d29d-4ced-94c4-6377e8a730be",
       "name": "Basic LLM Chain",
       "retryOnFail": true,
-      "waitBetweenTries": 5000
+      "waitBetweenTries": 2000,
+      "maxTries": 2
     },
     {
       "parameters": {
@@ -263,11 +269,12 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1840,
+        2064,
         768
       ],
       "id": "5dfe3e71-bd52-4991-90f8-87b53acfe0ea",
-      "name": "Insert row"
+      "name": "Insert row",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -354,7 +361,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        2064,
+        2288,
         752
       ],
       "id": "92179f31-f34d-4cde-96e5-428cbb60aa72",
@@ -373,20 +380,21 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2288,
+        2512,
         576
       ],
       "id": "31e85b61-714d-4306-957e-bfc038736b64",
       "name": "Alert Finance (Discrepancy)",
       "webhookId": "efc482ad-59e8-4f68-a2e0-a21ad27f93ec",
-      "retryOnFail": true,
+      "retryOnFail": false,
       "waitBetweenTries": 5000,
       "credentials": {
         "gmailOAuth2": {
           "id": "KP3cpgKojsAIagqs",
           "name": "Gmail account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -408,20 +416,21 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2512,
+        2736,
         768
       ],
       "id": "818c453d-6293-4da3-bb6c-90679b134242",
       "name": "Request Executive Approval",
       "webhookId": "31e18fd8-c4b5-4c92-a1b4-5e5570bc635b",
-      "retryOnFail": true,
+      "retryOnFail": false,
       "waitBetweenTries": 5000,
       "credentials": {
         "gmailOAuth2": {
           "id": "KP3cpgKojsAIagqs",
           "name": "Gmail account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -436,7 +445,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2512,
+        2736,
         960
       ],
       "id": "d1c10d90-2ad0-4634-80a4-2502a7157be2",
@@ -455,11 +464,14 @@
       "parameters": {
         "model": {
           "__rl": true,
+          "value": "gpt-4.1-mini",
           "mode": "list",
-          "value": "gpt-6.1-terra"
+          "cachedResultName": "gpt-4.1-mini"
         },
         "responsesApiEnabled": false,
-        "options": {}
+        "options": {
+          "temperature": 0
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
@@ -480,11 +492,14 @@
       "parameters": {
         "model": {
           "__rl": true,
+          "value": "gpt-4.1-mini",
           "mode": "list",
-          "value": "gpt-6.1-terra"
+          "cachedResultName": "gpt-4.1-mini"
         },
         "responsesApiEnabled": false,
-        "options": {}
+        "options": {
+          "temperature": 0
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
@@ -509,7 +524,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2288,
+        2512,
         960
       ],
       "id": "d2a41029-7ed8-40f6-b5c4-04cb99269aec",
@@ -542,7 +557,8 @@
       ],
       "id": "f816088e-67fd-46c2-b547-147c17952f92",
       "name": "Get row(s)",
-      "alwaysOutputData": true
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -556,21 +572,12 @@
           "conditions": [
             {
               "id": "c4014f80-2dd5-460a-b2cd-3d7732529de7",
-              "leftValue": "={{ $json.invoice_number ?? '' }}",
+              "leftValue": "={{ $json.isDuplicate }}",
               "rightValue": "={{ $('Code in JavaScript').item.json.invoice_number }}",
               "operator": {
-                "type": "string",
-                "operation": "notEquals"
-              }
-            },
-            {
-              "id": "c000169b-fdfe-4ffe-9693-db9a5411f498",
-              "leftValue": "={{ $('Code in JavaScript').item.json.invoice_number }}",
-              "rightValue": "Missing",
-              "operator": {
-                "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
               }
             }
           ],
@@ -582,7 +589,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        1616,
+        1840,
         768
       ],
       "id": "104fb6f1-9c37-43a7-b5ea-898e86f26093",
@@ -595,7 +602,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2288,
+        2512,
         768
       ],
       "id": "9cde1acf-2c4f-43ba-a5f2-3d5297e40a88",
@@ -629,8 +636,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        224,
-        768
+        240,
+        784
       ],
       "id": "f7b18f68-550a-4550-8a3d-e562ed42889f",
       "name": "If1"
@@ -669,7 +676,8 @@
       "id": "92432654-773c-498f-888c-de1edc15a853",
       "name": "Basic LLM Chain1",
       "retryOnFail": true,
-      "waitBetweenTries": 5000
+      "waitBetweenTries": 2000,
+      "maxTries": 2
     },
     {
       "parameters": {
@@ -741,6 +749,47 @@
           "name": "OpenAI-Husseini Cloud"
         }
       }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const EXPECTED_CODE = 'DEMO-2525';\nconst submittedCode = String($input.item.json['Demo Access Code'] ?? '').trim();\n\nif (submittedCode !== EXPECTED_CODE) {\n  throw new Error('Invalid demo access code.');\n}\n\nconst binaries = $input.item.binary ?? {};\nconst binaryKey = Object.keys(binaries).find(\n  (key) => key === 'Invoice File' || key === 'Invoice_File' || key.startsWith('Invoice File')\n);\nconst binary = binaryKey ? binaries[binaryKey] : null;\n\nif (!binary) {\n  throw new Error('Missing Invoice File upload.');\n}\n\nconst allowedMimes = new Set(['application/pdf', 'image/png', 'image/jpeg']);\nif (!allowedMimes.has(binary.mimeType)) {\n  throw new Error(`Unsupported file type: ${binary.mimeType}`);\n}\n\nconst buffer = await this.helpers.getBinaryDataBuffer(0, binaryKey);\nconst maxBytes = 5 * 1024 * 1024;\nif (buffer.length === 0 || buffer.length > maxBytes) {\n  throw new Error('File must be non-empty and 5 MB or smaller.');\n}\n\nconst isPdf = buffer.slice(0, 4).toString('ascii') === '%PDF';\nconst isPng =\n  buffer[0] === 0x89 &&\n  buffer[1] === 0x50 &&\n  buffer[2] === 0x4e &&\n  buffer[3] === 0x47;\nconst isJpg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;\n\nif (!isPdf && !isPng && !isJpg) {\n  throw new Error('File content does not match a valid PDF, PNG, or JPG.');\n}\n\nconst { ['Demo Access Code']: _removed, ...safeJson } = $input.item.json;\nreturn {\n  json: safeJson,\n  binary: $input.item.binary,\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        784
+      ],
+      "id": "2bc2fc26-32d6-4bc0-b6ec-4c4773615e0c",
+      "name": "Validate Demo Code & FIle"
+    },
+    {
+      "parameters": {
+        "jsCode": "const norm = (v) => String(v ?? '').trim().toLowerCase();\nconst current = $('Code in JavaScript').first().json;\n\nconst currentInv = norm(current.invoice_number);\nconst currentKey = [\n  currentInv,\n  norm(current.vendor_name),\n  Number(current.total_amount ?? 0).toFixed(2),\n].join('|');\n\nconst existingRows = $input.all().map((item) => item.json);\nconst isDuplicate =\n  currentInv !== '' &&\n  currentInv !== 'missing' &&\n  existingRows.some((row) => {\n    const rowKey = [\n      norm(row.invoice_number),\n      norm(row.vendor_name),\n      Number(row.total_amount ?? 0).toFixed(2),\n    ].join('|');\n    return rowKey === currentKey;\n  });\n\nreturn [{ json: { ...current, isDuplicate } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        768
+      ],
+      "id": "5f155740-8072-4b10-bd17-2750354818dc",
+      "name": "Check Duplicate Invoice"
+    },
+    {
+      "parameters": {
+        "content": "### Extracts invoice fields from uploaded files, logs records to the expenses table, and routes approval emails with attachments.",
+        "height": 112
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        32
+      ],
+      "id": "61de0ab5-0a24-46e9-a509-fa7e1bfd961f",
+      "name": "Sticky Note"
     }
   ],
   "pinData": {},
@@ -749,7 +798,7 @@
       "main": [
         [
           {
-            "node": "If1",
+            "node": "Validate Demo Code & FIle",
             "type": "main",
             "index": 0
           }
@@ -862,7 +911,7 @@
       "main": [
         [
           {
-            "node": "If",
+            "node": "Check Duplicate Invoice",
             "type": "main",
             "index": 0
           }
@@ -963,6 +1012,28 @@
           }
         ]
       ]
+    },
+    "Validate Demo Code & FIle": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate Invoice": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -974,7 +1045,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "5a34b50f-2011-4864-b348-922acff101fe",
+  "versionId": "153b4883-376a-4443-934a-ded0748f3468",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"

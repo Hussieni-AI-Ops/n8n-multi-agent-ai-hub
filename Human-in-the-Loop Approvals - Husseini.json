@@ -18,14 +18,20 @@
       "parameters": {
         "operation": "sendAndWait",
         "sendTo": "hussieni.aiops@gmail.com",
-        "subject": "={{ `[Approval Needed] ${$json.tier || 'Lead'} Outreach — ${$json.lead_name || $json.lead_email || 'New Lead'}` }}",
-        "message": "={{ `Lead: ${$json.lead_name || 'N/A'} (${$json.lead_email || 'N/A'})\\nTier: ${$json.tier || 'N/A'}\\nRecord ID: ${$json.record_id || 'N/A'}\\n\\nDraft outreach:\\n${$json.draft_message || ''}` }}",
+        "subject": "={{ `[Approval Needed] ${String($json.tier ?? 'Lead').replace(/[\\r\\n]+/g, ' ').trim()} Outreach - ${String($json.lead_name ?? $json.lead_email ?? 'New Lead').replace(/[\\r\\n]+/g, ' ').trim()}`.slice(0, 180) }}",
+        "message": "={{ `Lead: ${$json?.lead_name || 'N/A'} (${$json?.lead_email || 'N/A'})\\nTier: ${$json?.tier || 'N/A'}\\nRecord ID: ${$json?.record_id || 'N/A'}\\n\\nDraft outreach:\\n${String($json?.draft_message ?? '').trim().slice(0, 4000)}` }}",
         "approvalOptions": {
           "values": {
             "approvalType": "double"
           }
         },
-        "options": {}
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 72
+            }
+          }
+        }
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.3,
@@ -49,7 +55,7 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose",
+            "typeValidation": "strict",
             "version": 4
           },
           "conditions": [
@@ -66,7 +72,6 @@
           ],
           "combinator": "and"
         },
-        "looseTypeValidation": true,
         "options": {}
       },
       "type": "n8n-nodes-base.if",
@@ -98,7 +103,7 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "id": "={{ $('When Executed by Another Workflow').item.json.record_id }}",
+            "id": "={{ String($('When Executed by Another Workflow').first().json?.record_id ?? '').trim() }}",
             "Status": "Approved"
           },
           "matchingColumns": [
@@ -233,7 +238,7 @@
           "convertFieldsToString": false
         },
         "options": {
-          "typecast": true
+          "typecast": false
         }
       },
       "type": "n8n-nodes-base.airtable",
@@ -244,6 +249,9 @@
       ],
       "id": "4499f771-3ae2-4d3c-b850-e66bddf2624f",
       "name": "Update record",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
       "credentials": {
         "airtableTokenApi": {
           "id": "H0WaJynEpyQckvLj",
@@ -264,13 +272,13 @@
             {
               "id": "757253ee-511c-47ab-8307-4d5b17a7c0d2",
               "name": "record_id",
-              "value": "={{ $('When Executed by Another Workflow').item.json.record_id }}",
+              "value": "={{ String($('When Executed by Another Workflow').first().json?.record_id ?? '').trim() }}",
               "type": "string"
             },
             {
               "id": "acec6563-0c2d-4131-8fca-69abcb4fea5d",
               "name": "draft_message",
-              "value": "={{ $('When Executed by Another Workflow').item.json.draft_message }}",
+              "value": "={{ String($('When Executed by Another Workflow').first().json?.draft_message ?? '').trim() }}",
               "type": "string"
             }
           ]
@@ -306,7 +314,7 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "id": "={{ $('When Executed by Another Workflow').item.json.record_id }}",
+            "id": "={{ String($('When Executed by Another Workflow').first().json?.record_id ?? '').trim() }}",
             "Status": "Rejected"
           },
           "matchingColumns": [
@@ -441,7 +449,7 @@
           "convertFieldsToString": false
         },
         "options": {
-          "typecast": true
+          "typecast": false
         }
       },
       "type": "n8n-nodes-base.airtable",
@@ -452,6 +460,9 @@
       ],
       "id": "7666d930-fa63-4939-a1d6-9380c4dbb8fa",
       "name": "Update record1",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
       "credentials": {
         "airtableTokenApi": {
           "id": "H0WaJynEpyQckvLj",
@@ -472,13 +483,13 @@
             {
               "id": "757253ee-511c-47ab-8307-4d5b17a7c0d2",
               "name": "record_id",
-              "value": "={{ $('When Executed by Another Workflow').item.json.record_id }}",
+              "value": "={{ String($('When Executed by Another Workflow').first().json?.record_id ?? '').trim() }}",
               "type": "string"
             },
             {
               "id": "acec6563-0c2d-4131-8fca-69abcb4fea5d",
               "name": "draft_message",
-              "value": "={{ $('When Executed by Another Workflow').item.json.draft_message }}",
+              "value": "={{ String($('When Executed by Another Workflow').first().json?.draft_message ?? '').trim() }}",
               "type": "string"
             }
           ]
@@ -569,7 +580,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "8d1b125c-c9f9-4a11-915d-aae1e06d074c",
+  "versionId": "8aa3fb07-a1cb-4804-806d-7896a604ff1d",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"

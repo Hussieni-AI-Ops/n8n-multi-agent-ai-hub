@@ -3,36 +3,17 @@
   "nodes": [
     {
       "parameters": {
-        "pollTimes": {
-          "item": [
-            {
-              "mode": "everyX",
-              "value": 5,
-              "unit": "minutes"
-            }
-          ]
-        },
-        "simple": false,
-        "maxResults": 1,
-        "filters": {
-          "q": "in:inbox -from:me -from:mailer-daemon -from:noreply -from:no-reply -from:upwork -category:promotions -category:updates -subject:\"n8n Error\""
-        },
-        "options": {}
+        "content": "### Polls Gmail every 5 minutes (skipping automated and bounce senders) and saves threaded reply drafts for review.",
+        "height": 96
       },
-      "type": "n8n-nodes-base.gmailTrigger",
-      "typeVersion": 1.4,
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
       "position": [
-        -176,
-        -192
+        -400,
+        -480
       ],
-      "id": "314c002f-b089-4b4a-a4b8-3bac0925fe52",
-      "name": "Gmail Trigger",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "KP3cpgKojsAIagqs",
-          "name": "Gmail account"
-        }
-      }
+      "id": "a904c864-2242-4ff0-8a16-788e59097acb",
+      "name": "Sticky Note"
     },
     {
       "parameters": {
@@ -63,11 +44,74 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        128,
-        -192
+        176,
+        -112
       ],
-      "id": "0efe61cc-3a48-4c85-ad83-d5c6d6698833",
+      "id": "07dec94d-acb1-4962-abd2-30662db6c95c",
       "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 5,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "simple": false,
+        "maxResults": 1,
+        "filters": {
+          "q": "in:inbox -from:me -from:mailer-daemon -from:noreply -from:no-reply -from:upwork -category:promotions -category:updates -subject:\"n8n Error\""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        -112
+      ],
+      "id": "35a492b1-cbe0-4f7e-919d-35f50a1f7dbf",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KP3cpgKojsAIagqs",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ ($('Gmail Trigger').item.json.subject || $('Gmail Trigger').item.json.headers?.subject || 'Your inquiry').replace(/^(Subject|Re):\\s*/gi, '').trim() }}",
+        "message": "={{ $json.reply || $json.output || '' }}",
+        "options": {
+          "threadId": "={{ $('Gmail Trigger').item.json.threadId }}",
+          "sendTo": "={{ $('Edit Fields').item.json.requestBody.sender }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        736,
+        -112
+      ],
+      "id": "af271760-81e6-41b8-8fa2-8a8f9c9fb476",
+      "name": "Create a draft",
+      "webhookId": "f930a2e0-f83f-4e60-92d5-ba40bbc48ff0",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KP3cpgKojsAIagqs",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -91,71 +135,31 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        416,
-        -192
+        464,
+        -112
       ],
-      "id": "27235f72-106d-4b4b-9c64-8e4cd7e8eb52",
+      "id": "dea21d24-53dc-4e7e-badf-0164e87373f2",
       "name": "Call 'Multi-Agent Front-Door Router - Husseini'"
-    },
-    {
-      "parameters": {
-        "resource": "draft",
-        "subject": "=Re: {{ ($('Gmail Trigger').item.json.subject || $('Gmail Trigger').item.json.headers?.subject || 'Your inquiry').replace(/^(Subject|Re):\\s*/gi, '').trim() }}",
-        "message": "={{ $json.reply || $json.output || '' }}",
-        "options": {
-          "threadId": "={{ $('Gmail Trigger').item.json.threadId }}",
-          "sendTo": "={{ $('Edit Fields').item.json.requestBody.sender }}"
-        }
-      },
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.3,
-      "position": [
-        688,
-        -192
-      ],
-      "id": "2dfeded3-1e50-47a7-aa18-3a69ab91c8a9",
-      "name": "Create a draft",
-      "webhookId": "b03a50d1-bbba-4c80-8ea7-926eedb82dbe",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "KP3cpgKojsAIagqs",
-          "name": "Gmail account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "content": "### Polls Gmail every 5 minutes (skipping automated and bounce senders) and saves threaded reply drafts for review.",
-        "height": 96
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -400,
-        -480
-      ],
-      "id": "a904c864-2242-4ff0-8a16-788e59097acb",
-      "name": "Sticky Note"
     }
   ],
   "pinData": {},
   "connections": {
-    "Gmail Trigger": {
+    "Edit Fields": {
       "main": [
         [
           {
-            "node": "Edit Fields",
+            "node": "Call 'Multi-Agent Front-Door Router - Husseini'",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Edit Fields": {
+    "Gmail Trigger": {
       "main": [
         [
           {
-            "node": "Call 'Multi-Agent Front-Door Router - Husseini'",
+            "node": "Edit Fields",
             "type": "main",
             "index": 0
           }
@@ -183,7 +187,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "eaf89fc2-e2fd-469f-ae5a-497ce09ea422",
+  "versionId": "81dfe972-5f5c-41c8-859e-f6a5225f2a84",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
