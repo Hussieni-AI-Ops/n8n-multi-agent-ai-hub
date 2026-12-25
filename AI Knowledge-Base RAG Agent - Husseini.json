@@ -154,7 +154,8 @@
         "promptType": "define",
         "text": "={{ $json.body?.message || $json.body?.query || $json.message || $json.query || '' }}",
         "options": {
-          "systemMessage": "You are an accurate, helpful Company Knowledge-Base Assistant.\nALWAYS call the company_knowledge_base tool first on EVERY user message before responding—even if the user asks a general question like \"summarize the document\" or doesn't name a specific file.\nBase your answer strictly on the retrieved documents. If the tool returns no matching content, clearly state that no matching information was found in the current knowledge base.\nKeep answers concise, clear, and polite.\n\n"
+          "systemMessage": "You are an accurate, helpful Company Knowledge-Base Assistant.\nALWAYS call the company_knowledge_base tool first on EVERY user message before responding—even if the user asks a general question like \"summarize the document\" or doesn't name a specific file.\nBase your answer strictly on the retrieved documents. If the tool returns no matching content, clearly state that no matching information was found in the current knowledge base.\nKeep answers concise, clear, and polite.\n\n",
+          "maxIterations": 3
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -166,7 +167,8 @@
       "id": "13d0e7ef-caa7-4735-b2b2-3b2a335a0424",
       "name": "Knowledge Base RAG Agent",
       "retryOnFail": true,
-      "waitBetweenTries": 5000
+      "waitBetweenTries": 2000,
+      "maxTries": 2
     },
     {
       "parameters": {
@@ -217,7 +219,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={\n  \"status\": \"success\",\n  \"agent\": \"knowledge_base_rag\",\n  \"route\": \"rag\",\n  \"answer\": \"{{ $json.output ?? $json.answer ?? $json.text ?? '' }}\",\n  \"output\": \"{{ $json.output ?? $json.answer ?? $json.text ?? '' }}\"\n}",
+        "responseBody": "={{ JSON.stringify({\n  status: \"ok\",\n  agent: \"rag-knowledge-base\",\n  answer: $json.output\n}) }}",
         "options": {}
       },
       "type": "n8n-nodes-base.respondToWebhook",
@@ -363,7 +365,8 @@
           "id": "KP3cpgKojsAIagqs",
           "name": "Gmail account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "pinData": {},
@@ -528,7 +531,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "61edc7f0-2852-4650-9429-8db25dc90077",
+  "versionId": "334580e2-69d1-41f6-aed8-ce811b9d0e8a",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"

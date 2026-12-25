@@ -91,7 +91,7 @@
       "typeVersion": 1.5,
       "position": [
         720,
-        464
+        496
       ],
       "id": "6b63bee2-8927-4261-9d24-936ef1f57e7c",
       "name": "Respond 400"
@@ -151,7 +151,8 @@
         "text": "=Customer Email: {{ $json.body?.customer_email || $json.body?.email || $json.customer_email || $json.email || 'Not provided' }}\nOrder ID (if provided): {{ $json.body?.order_id || $json.order_id || 'Not provided' }}\nCustomer Message: {{ $json.body?.message || $json.message }}\n\n",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "You are an E-commerce Customer Support & Order Operations Agent.\nAlways use the lookup_order tool whenever an order_id or customer_email is mentioned.\n\nSTORE POLICIES:\n- Standard shipping takes 3-5 business days.\n- Orders delayed by 2+ days qualify for a 10% apology discount code (SORRY10) and must be escalated to human ops.\n- Returns & refunds are accepted within 14 days of delivery if the item is unused. All refund/return requests must be escalated to a human agent for approval.\n- Never invent tracking numbers, delivery dates, or order statuses. If no order is found, politely ask the customer to double-check their Order ID.\n\nESCALATION RULES:\nSet needs_escalation to true if:\n1) The order status is \"Delayed\"\n2) The customer asks for a refund, return, cancellation, or damaged-item replacement\n3) Urgency is \"High\" or the customer is angry/threatening\n4) No matching order is found despite the customer providing an order ID\n5) The customer explicitly asks to speak with a human, live agent, or representative\n"
+          "systemMessage": "You are an E-commerce Customer Support & Order Operations Agent.\nAlways use the lookup_order tool whenever an order_id or customer_email is mentioned.\n\nSTORE POLICIES:\n- Standard shipping takes 3-5 business days.\n- Orders delayed by 2+ days qualify for a 10% apology discount code (SORRY10) and must be escalated to human ops.\n- Returns & refunds are accepted within 14 days of delivery if the item is unused. All refund/return requests must be escalated to a human agent for approval.\n- Never invent tracking numbers, delivery dates, or order statuses. If no order is found, politely ask the customer to double-check their Order ID.\n\nESCALATION RULES:\nSet needs_escalation to true if:\n1) The order status is \"Delayed\"\n2) The customer asks for a refund, return, cancellation, or damaged-item replacement\n3) Urgency is \"High\" or the customer is angry/threatening\n4) No matching order is found despite the customer providing an order ID\n5) The customer explicitly asks to speak with a human, live agent, or representative\n",
+          "maxIterations": 3
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -163,7 +164,9 @@
       "id": "7e4bac37-56e4-4809-bdad-77e440a4d783",
       "name": "Customer Support & Order Ops Agent",
       "retryOnFail": true,
-      "waitBetweenTries": 5000
+      "waitBetweenTries": 2000,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -486,6 +489,20 @@
       ],
       "id": "a8099566-7d7b-44ce-a023-6b44781a9714",
       "name": "Normalize Support Input"
+    },
+    {
+      "parameters": {
+        "content": "### Handles support requests and order lookups, logging escalations when human follow-up is needed.",
+        "height": 96
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -560
+      ],
+      "id": "7da1eb7b-a59b-4d6e-8ac8-621d45e11cf2",
+      "name": "Sticky Note"
     }
   ],
   "pinData": {},
@@ -675,7 +692,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "809186e8-c0e0-473d-9904-229b69db7da1",
+  "versionId": "af95b03d-7cd7-4a59-8190-8a48764719fa",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"

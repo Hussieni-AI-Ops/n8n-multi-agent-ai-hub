@@ -13,7 +13,7 @@
       "typeVersion": 4.5,
       "position": [
         1360,
-        368
+        272
       ],
       "id": "04e43d6b-697e-4cc0-abf1-68eb120077c9",
       "name": "read_website"
@@ -44,7 +44,7 @@
       "typeVersion": 2.2,
       "position": [
         320,
-        240
+        128
       ],
       "id": "cc3a0bdb-9e8f-4bfd-8eb7-b4ddd2a77ce7",
       "name": "Check Duplicate Email (Airtable)",
@@ -139,7 +139,7 @@
       "typeVersion": 2.2,
       "position": [
         768,
-        144
+        32
       ],
       "id": "e035cf24-83f7-4d59-86ec-41202663e535",
       "name": "Create Lead Record (Airtable)",
@@ -166,12 +166,13 @@
       "typeVersion": 3.1,
       "position": [
         1280,
-        144
+        32
       ],
       "id": "d4a64325-0f88-499e-ac59-0d6bd40ced85",
       "name": "Qualify & Score Lead (AI)",
       "retryOnFail": true,
-      "waitBetweenTries": 5000
+      "waitBetweenTries": 2000,
+      "maxTries": 2
     },
     {
       "parameters": {
@@ -189,7 +190,7 @@
       "typeVersion": 1.3,
       "position": [
         1232,
-        368
+        272
       ],
       "id": "599a35f9-6863-456e-a0e5-93d78c54adcd",
       "name": "GPT Lead Qualifier",
@@ -209,7 +210,7 @@
       "typeVersion": 1.3,
       "position": [
         1488,
-        368
+        272
       ],
       "id": "fa9b1a31-b33f-4498-a58f-05d153dfaab0",
       "name": "Parse Lead Score JSON"
@@ -343,7 +344,7 @@
       "typeVersion": 2.2,
       "position": [
         1840,
-        144
+        32
       ],
       "id": "56ffe606-5325-4a9b-b1cc-f30e1e198a1f",
       "name": "Update Lead Score (Airtable)",
@@ -417,8 +418,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        2064,
-        -48
+        2288,
+        16
       ],
       "id": "283df422-9560-4e92-9b65-7658cad7421b",
       "name": "Route by Lead Tier"
@@ -434,7 +435,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2288,
+        2512,
         -112
       ],
       "id": "062f7a79-d0e1-462b-a373-a7c3cb3f8299",
@@ -446,7 +447,8 @@
           "id": "mkVMfLPqgImj7g5O",
           "name": "Telegram account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -461,7 +463,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2512,
+        2736,
         176
       ],
       "id": "dcdd862f-5f2a-487e-8b76-dc1d28d02f4d",
@@ -489,8 +491,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        4256,
-        96
+        4304,
+        -112
       ],
       "id": "5fb61880-d882-427d-a70a-0cdbcddfee89",
       "name": "Send AI Outreach Email",
@@ -517,7 +519,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2512,
+        2736,
         -112
       ],
       "id": "c66cdb7b-6761-42f6-839a-355241732d1b",
@@ -530,7 +532,8 @@
           "id": "KP3cpgKojsAIagqs",
           "name": "Gmail account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -544,7 +547,7 @@
       "typeVersion": 2.3,
       "position": [
         -128,
-        336
+        224
       ],
       "id": "05ed886f-68b0-4e20-8a14-d5c3d4155746",
       "name": "Lead Intake Webhook",
@@ -585,7 +588,7 @@
       "typeVersion": 2.4,
       "position": [
         544,
-        240
+        128
       ],
       "id": "2266128a-968f-4c5e-aeab-2b8a0cff53d0",
       "name": "Is New Lead?"
@@ -600,7 +603,7 @@
       "typeVersion": 1.5,
       "position": [
         2064,
-        176
+        32
       ],
       "id": "e54f22a5-9fda-46ae-8bec-dc5471c24741",
       "name": "Return Lead Status JSON"
@@ -615,7 +618,7 @@
       "typeVersion": 1.5,
       "position": [
         768,
-        336
+        224
       ],
       "id": "a046885f-a845-4235-ad3f-b08051fd1a29",
       "name": "Return Duplicate Response"
@@ -627,7 +630,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2736,
+        4080,
         -112
       ],
       "id": "511541e7-ab27-4df4-a055-ccc00e49e810",
@@ -640,7 +643,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2288,
+        2512,
         176
       ],
       "id": "bc4a4239-6152-457f-bcd8-0e42bb6d2b9a",
@@ -654,7 +657,7 @@
       "typeVersion": 1.3,
       "position": [
         -128,
-        144
+        32
       ],
       "id": "65500f03-5780-4ba9-b840-b7e40b50b6bb",
       "name": "When Executed by Another Workflow"
@@ -666,7 +669,7 @@
             {
               "id": "3e9ba883-b7c3-4056-8d8f-f4eab73a54d5",
               "name": "body",
-              "value": "={{\n  (() => {\n    const raw = $json.body ?? $json;\n    const inner = raw.requestBody ?? raw.data ?? raw;\n    const sender = String(inner.email || inner.contact_email || inner.sender || raw.email || raw.sender || '').trim();\n    const message = String(inner.message || inner.note || raw.message || raw.note || '').trim();\n    const name = String(inner.name || raw.name || (sender.includes('@') ? sender.split('@')[0] : sender) || 'Lead').trim();\n    return { ...raw, ...inner, email: sender, sender, message, name };\n  })()\n}}",
+              "value": "={{ (() => {\n  const raw = ($json.body && typeof $json.body === 'object') ? $json.body : ($json || {});\n  const inner = (raw.body && typeof raw.body === 'object') ? raw.body : raw;\n  const email = String(\n    inner.email || inner.contact_email || inner.sender ||\n    raw.email || raw.sender || ''\n  ).trim().toLowerCase();\n  const name = String(\n    inner.name || inner.full_name || inner.lead_name ||\n    inner.contact_name || raw.name ||\n    (email.includes('@') ? email.split('@')[0] : 'Unknown Lead')\n  ).trim();\n  const message = String(\n    inner.message || inner.text || inner.inquiry || inner.body ||\n    inner.note || inner.subject ||\n    raw.message || raw.text || raw.note || raw.subject || ''\n  ).trim();\n  const website = String(\n    inner.website || inner.company_website || inner.url || inner.domain ||\n    raw.website || raw.company_website || ''\n  ).trim();\n  return {\n    ...inner,\n    name,\n    email,\n    message,\n    website\n  };\n})() }}",
               "type": "object"
             }
           ]
@@ -677,7 +680,7 @@
       "typeVersion": 3.5,
       "position": [
         96,
-        240
+        128
       ],
       "id": "9b069e81-5d85-4476-8ffa-538f903ab733",
       "name": "Normalize Lead Input"
@@ -699,7 +702,7 @@
       "typeVersion": 1.3,
       "position": [
         1568,
-        576
+        480
       ],
       "id": "5bf72006-c14e-4405-81c0-c199de6c92df",
       "name": "OpenAI Chat Model",
@@ -743,10 +746,11 @@
       "typeVersion": 3.5,
       "position": [
         992,
-        144
+        32
       ],
       "id": "fba2353f-d861-4d15-807f-8d352fb5a1ed",
-      "name": "Prepare Target URL"
+      "name": "Prepare Target URL",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -771,10 +775,11 @@
       "typeVersion": 1.4,
       "position": [
         3184,
-        -32
+        -112
       ],
       "id": "779c46c3-df7d-42a9-b3f2-54d464acaa89",
-      "name": "Enrich Lead with KB RAG"
+      "name": "Enrich Lead with KB RAG",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -801,7 +806,7 @@
       "typeVersion": 3.5,
       "position": [
         2960,
-        -32
+        -112
       ],
       "id": "97af696c-7709-4e72-9f6c-e614ec859623",
       "name": "Prepare RAG Query"
@@ -848,8 +853,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        3552,
-        112
+        3408,
+        -112
       ],
       "id": "c54a6fc4-e136-419e-ae6b-71ffce5eaa42",
       "name": "Prepare Approval Input"
@@ -877,8 +882,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        3776,
-        112
+        3632,
+        -112
       ],
       "id": "e049f55d-0a10-47a2-9e62-6c04dfb8f0b9",
       "name": "Request Human Approval"
@@ -911,8 +916,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        4000,
-        112
+        3856,
+        -112
       ],
       "id": "dcdcd985-968a-4071-b8e8-29ea1c9e3371",
       "name": "Outreach Approved?"
@@ -990,11 +995,6 @@
       "main": [
         [
           {
-            "node": "Route by Lead Tier",
-            "type": "main",
-            "index": 0
-          },
-          {
             "node": "Return Lead Status JSON",
             "type": "main",
             "index": 0
@@ -1042,7 +1042,7 @@
       "main": [
         [
           {
-            "node": "Test Mode Gate - Outreach",
+            "node": "Prepare RAG Query",
             "type": "main",
             "index": 0
           }
@@ -1082,7 +1082,7 @@
       "main": [
         [
           {
-            "node": "Prepare RAG Query",
+            "node": "Send AI Outreach Email",
             "type": "main",
             "index": 0
           }
@@ -1192,7 +1192,18 @@
       "main": [
         [
           {
-            "node": "Send AI Outreach Email",
+            "node": "Test Mode Gate - Outreach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return Lead Status JSON": {
+      "main": [
+        [
+          {
+            "node": "Route by Lead Tier",
             "type": "main",
             "index": 0
           }
@@ -1209,7 +1220,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "3308d6f7-e85f-4db2-adbc-e593bbe579d2",
+  "versionId": "43b3a0a0-2831-4c30-b76d-165a9bffc304",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"

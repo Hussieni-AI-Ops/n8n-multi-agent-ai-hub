@@ -42,7 +42,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "Execution ID": "={{ $execution.id }}",
-            "Input Payload": "={{ JSON.stringify($('Front-Door Intake Webhook').item.json.body) }}",
+            "Input Payload": "={{ JSON.stringify($('Front-Door Intake Webhook').first()?.json?.body ?? $json) }}",
             "Route Decision": "={{ $json.output.route }}",
             "Confidence": "={{ $json.output.confidence }}",
             "Reason": "={{ $json.output.reason }}",
@@ -132,7 +132,7 @@
       ],
       "id": "dda51104-de25-4957-a6cf-41e42415b096",
       "name": "Log Router Trace",
-      "retryOnFail": true,
+      "retryOnFail": false,
       "waitBetweenTries": 5000,
       "credentials": {
         "airtableTokenApi": {
@@ -1061,7 +1061,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "2905c14a-af9e-4a61-bbe6-c5042e3c74f7",
+  "versionId": "eea5d21c-c971-4b76-88e2-7a93bc754488",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"

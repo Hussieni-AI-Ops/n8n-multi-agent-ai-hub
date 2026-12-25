@@ -60,7 +60,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const outputs = $input.all();\nconst stamped = $('Stamp Start').first()?.json || {};\nconst loopItem = $('Loop Over Items').first()?.json || $('Loop Over Items').item?.json || {};\nconst now = Date.now();\n\nfunction deepParse(val, depth = 0) {\n  if (depth > 4 || val == null) return val;\n  if (typeof val === 'string') {\n    const trimmed = val.trim();\n    if ((trimmed.startsWith('{') && trimmed.endsWith('}')) || (trimmed.startsWith('[') && trimmed.endsWith(']'))) {\n      try {\n        return deepParse(JSON.parse(trimmed), depth + 1);\n      } catch {\n        return val;\n      }\n    }\n    return val;\n  }\n  if (Array.isArray(val)) {\n    return val.map((v) => deepParse(v, depth + 1));\n  }\n  if (typeof val === 'object') {\n    const out = {};\n    for (const [k, v] of Object.entries(val)) {\n      out[k] = deepParse(v, depth + 1);\n    }\n    return out;\n  }\n  return val;\n}\n\nconst ROUTE_KEYS = new Set([\n  'route', 'intent', 'category', 'branch', 'agent',\n  'target', 'routedto', 'routed_to', 'department', 'destination', 'channel'\n]);\n\nfunction findRoute(obj, depth = 0) {\n  if (depth > 4 || !obj || typeof obj !== 'object') return '';\n  if (Array.isArray(obj)) {\n    for (const item of obj) {\n      const found = findRoute(item, depth + 1);\n      if (found) return found;\n    }\n    return '';\n  }\n  for (const [k, v] of Object.entries(obj)) {\n    if (ROUTE_KEYS.has(k.toLowerCase()) && typeof v === 'string' && v.trim()) {\n      return v.trim().toLowerCase();\n    }\n  }\n  for (const v of Object.values(obj)) {\n    const found = findRoute(v, depth + 1);\n    if (found) return found;\n  }\n  return '';\n}\n\nreturn outputs.map((outItem) => {\n  const raw = deepParse(outItem.json || {});\n  const payload = raw.body ?? raw.data ?? raw;\n  const actual = (payload && typeof payload === 'object' && !Array.isArray(payload))\n    ? { ...raw, ...payload, ...(payload.data && typeof payload.data === 'object' ? payload.data : {}) }\n    : raw;\n\n  const expected = { ...loopItem, ...stamped };\n  const startedAt = Number(stamped._startedAt ?? loopItem._startedAt ?? now);\n  const latencyMs = Math.max(0, now - startedAt);\n\n  const numericCode = Number(raw.statusCode ?? actual.statusCode ?? actual.status);\n  const actualStatus = Number.isFinite(numericCode)\n    ? numericCode\n    : (String(actual.status).toLowerCase() === 'error' ? 400 : 200);\n  const fullText = JSON.stringify(raw).toLowerCase();\n\n  const expectedStatus = expected.expectedStatus ?? expected['Expected Status'];\n  const statusOk = expectedStatus === undefined || expectedStatus === null || expectedStatus === ''\n    ? true\n    : actualStatus === Number(expectedStatus);\n\n  const expectedRoute = String(\n    expected.expectedRoute ?? expected['Expected Route'] ?? ''\n  ).trim().toLowerCase();\n\n  let actualRoute = findRoute(raw);\n  if (typeof actual.route === 'string' && actual.route.trim()) {\n    actualRoute = actual.route.trim().toLowerCase();\n  }\n  if (!actualRoute && expectedRoute && fullText.includes(`\"${expectedRoute}\"`)) {\n    actualRoute = expectedRoute;\n  }\n  const routeOk = !expectedRoute || actualRoute === expectedRoute;\n\n  const expectedSubstring = String(\n    expected.expectedSubstring ?? expected['Expected Substring'] ?? ''\n  ).trim().toLowerCase();\n  const substringOk = !expectedSubstring || fullText.includes(expectedSubstring);\n\n  const reasons = [];\n  if (!statusOk) {\n    reasons.push(`Status: expected ${expectedStatus}, got ${actualStatus}`);\n  }\n  if (!routeOk) {\n    reasons.push(`Route: expected \"${expectedRoute}\", got \"${actualRoute}\"`);\n  }\n  if (!substringOk) {\n    reasons.push(`Missing substring: \"${expectedSubstring}\"`);\n  }\n\n  const passed = reasons.length === 0;\n  const actualOutput = String(\n    actual.reply ?? actual.answer ?? actual.message ?? actual.output ?? JSON.stringify(actual)\n  );\n\n  return {\n    json: {\n      recordId: expected.recordId ?? expected.record_id ?? expected.id ?? raw.recordId ?? '',\n      testId: expected.testId ?? expected['Test ID'] ?? raw.testId ?? '',\n      result: passed ? 'PASS' : 'FAIL',\n      failureReason: reasons.join(' | '),\n      actualStatus,\n      actualRoute,\n      actualOutput,\n      latencyMs,\n    },\n  };\n});"
+        "jsCode": "const expected = $('Prepare Dynamic Inputs').item.json ?? {};\nconst raw = $input.first().json ?? {};\n\nconst stamp = $('Stamp Start').item.json ?? {};\nconst now = Date.now();\nconst times = Object.values(stamp)\n  .map((v) => {\n    if (typeof v === 'number' && v > 1e12) return v;\n    if (typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}T/.test(v)) return Date.parse(v);\n    return NaN;\n  })\n  .filter((t) => Number.isFinite(t) && t <= now + 60000 && now - t < 3600000);\nconst startedAt = times.length ? Math.max(...times) : now;\nconst latencyMs = Number(raw.latencyMs) || Math.max(0, now - startedAt);\nconst actualStatus = Number(raw.statusCode ?? raw.status ?? 0);\nconst expectedStatus = Number(\n  expected.expectedStatus ?? expected['Expected Status'] ?? 0\n);\nconst expectedRoute = String(\n  expected.expectedRoute ?? expected['Expected Route'] ?? ''\n).trim().toLowerCase();\nconst expectedSubstring = String(\n  expected.expectedSubstring ?? expected['Expected Substring'] ?? ''\n).trim();\n\nconst reasons = [];\n\nif (expectedStatus && actualStatus !== expectedStatus) {\n  reasons.push(`status ${actualStatus} !== ${expectedStatus}`);\n}\n\nconst rawBody = raw.body ?? raw.data ?? raw;\nlet actual = null;\n\nif (typeof rawBody === 'string') {\n  const trimmed = rawBody.trim();\n  if (/^```/.test(trimmed)) {\n    reasons.push('response wrapped in markdown fences');\n  }\n  try {\n    actual = JSON.parse(trimmed);\n  } catch {\n    actual = null;\n    if (expectedStatus === 200) {\n      reasons.push('200 response is not valid JSON');\n    }\n  }\n} else if (rawBody && typeof rawBody === 'object' && !Array.isArray(rawBody)) {\n  actual = rawBody;\n} else if (expectedStatus === 200) {\n  reasons.push('200 response is not a JSON object');\n}\n\nif (expectedStatus === 200 && (!actual || typeof actual !== 'object' || Array.isArray(actual))) {\n  reasons.push('missing JSON object body on 200');\n}\n\nconst actualRoute = String(actual?.route ?? '').trim();\nif (expectedRoute && actualRoute.toLowerCase() !== expectedRoute) {\n  reasons.push(`route \"${actualRoute}\" !== \"${expectedRoute}\"`);\n}\n\nconst actualOutput = String(\n  actual?.reply ??\n  actual?.answer ??\n  actual?.message ??\n  actual?.output ??\n  (typeof rawBody === 'string' ? rawBody : JSON.stringify(actual ?? rawBody))\n);\n\nif (expectedSubstring && !actualOutput.toLowerCase().includes(expectedSubstring.toLowerCase())) {\n  reasons.push(`missing expected substring \"${expectedSubstring}\"`);\n}\n\nconst passed = reasons.length === 0;\n\nreturn [\n  {\n    json: {\n      recordId: expected.recordId ?? expected.record_id ?? expected.id ?? raw.recordId ?? '',\n      testId: expected.testId ?? expected['Test ID'] ?? raw.testId ?? '',\n      result: passed ? 'PASS' : 'FAIL',\n      failureReason: reasons.join(' | '),\n      actualStatus,\n      actualRoute,\n      actualOutput,\n      latencyMs,\n    },\n  },\n];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -87,7 +87,8 @@
               "fullResponse": true,
               "neverError": true
             }
-          }
+          },
+          "timeout": 20000
         }
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -98,14 +99,15 @@
       ],
       "id": "050405ac-ac90-4777-abb0-b4a4c26ddb47",
       "name": "HTTP Request",
-      "retryOnFail": true,
+      "retryOnFail": false,
       "waitBetweenTries": 5000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "fOozTvcbLsFSpFDB",
           "name": "Header Auth account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -522,7 +524,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "e26e7c98-7180-447d-beae-a47cf0d0acb9",
+  "versionId": "c24ae4c5-611c-4623-b50a-80f40cb120ff",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
