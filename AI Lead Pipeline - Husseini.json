@@ -35,7 +35,7 @@
           "cachedResultName": "Client Leads",
           "cachedResultUrl": "https://airtable.com/appQP2qmQcdZJAMGD/tblLEXylGvMFSwADi"
         },
-        "filterByFormula": "=LOWER({Email}) = LOWER(\"{{ $('Normalize Lead Input').first().json.body.email }}\")",
+        "filterByFormula": "=LOWER({Email}) = LOWER('{{ ($('Normalize Lead Input').first().json.body?.email || $('Normalize Lead Input').first().json.email || $('Normalize Lead Input').first().json.body?.sender || '').trim().replace(/'/g, \"\\\\'\") }}')",
         "returnAll": false,
         "limit": 1,
         "options": {}
@@ -171,8 +171,8 @@
       "id": "d4a64325-0f88-499e-ac59-0d6bd40ced85",
       "name": "Qualify & Score Lead (AI)",
       "retryOnFail": true,
-      "waitBetweenTries": 2000,
-      "maxTries": 2
+      "waitBetweenTries": 5000,
+      "maxTries": 3
     },
     {
       "parameters": {
@@ -625,7 +625,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const TEST_MODE = true;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst clean = (v) => String(v ?? \"\").replace(/^=+/, \"\").trim();\n\nconst leadFields = $('Update Lead Score (Airtable)').first().json.fields || {};\nconst body = $('Normalize Lead Input').first().json.body || {};\n\nconst originalTo = clean(leadFields.Email || body.email || body.sender || \"\");\nconst leadName = clean(leadFields.Name || body.name || \"your team\");\nconst originalSubject = `Quick idea for ${leadName}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\.|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: clean(redirect ? SAFE_INBOX : originalTo),\n    sendSubject: clean(redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject),\n  },\n}];"
+        "jsCode": "const TEST_MODE = false;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst clean = (v) => String(v ?? \"\").replace(/^=+/, \"\").trim();\n\nconst leadFields = $('Update Lead Score (Airtable)').first().json.fields || {};\nconst body = $('Normalize Lead Input').first().json.body || {};\n\nconst originalTo = clean(leadFields.Email || body.email || body.sender || \"\");\nconst leadName = clean(leadFields.Name || body.name || originalTo.split(\"@\")[0].split(\"+\")[0].replace(/[._-]+/g, \" \").replace(/\\b(demo|test)\\d*\\b/gi, \"\").replace(/\\d+/g, \"\").trim().replace(/\\b\\w/g, (c) => c.toUpperCase()) || \"there\");\nconst originalSubject = `Quick idea for ${leadName}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\.|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: clean(redirect ? SAFE_INBOX : originalTo),\n    sendSubject: clean(redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject),\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -638,7 +638,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const TEST_MODE = true;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst clean = (v) => String(v ?? \"\").replace(/^=+/, \"\").trim();\n\nconst fields = $('Update Lead Score (Airtable)').first().json.fields || {};\nconst body = $('Normalize Lead Input').first().json.body || {};\n\nconst originalTo = clean(fields.Email || body.email || body.sender || \"\");\nconst leadName = clean(fields.Name || body.name || originalTo.split(\"@\")[0] || \"there\");\nconst originalSubject = `Thanks for reaching out, ${leadName}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\.|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: clean(redirect ? SAFE_INBOX : originalTo),\n    sendSubject: clean(redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject),\n  },\n}];"
+        "jsCode": "const TEST_MODE = false;\nconst SAFE_INBOX = \"hussieni.aiops@gmail.com\";\nconst clean = (v) => String(v ?? \"\").replace(/^=+/, \"\").trim();\n\nconst fields = $('Update Lead Score (Airtable)').first().json.fields || {};\nconst body = $('Normalize Lead Input').first().json.body || {};\n\nconst originalTo = clean(fields.Email || body.email || body.sender || \"\");\nconst leadName = clean(fields.Name || body.name || originalTo.split(\"@\")[0].split(\"+\")[0].replace(/[._-]+/g, \" \").replace(/\\b(demo|test)\\d*\\b/gi, \"\").replace(/\\d+/g, \"\").trim().replace(/\\b\\w/g, (c) => c.toUpperCase()) || \"there\");\nconst originalSubject = `Thanks for reaching out, ${leadName}`;\n\nconst hasValidFormat = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(originalTo);\nconst isBlockedDomain = /@(example|test|acmecorp)\\.|(\\.test$)/i.test(originalTo);\nconst redirect = TEST_MODE || !hasValidFormat || isBlockedDomain;\n\nreturn [{\n  json: {\n    ...$json,\n    sendTo: clean(redirect ? SAFE_INBOX : originalTo),\n    sendSubject: clean(redirect ? `[TEST -> ${originalTo}] ${originalSubject}` : originalSubject),\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -830,7 +830,7 @@
             {
               "id": "b4cf9ac2-e188-4a14-a915-e014bd65cdff",
               "name": "lead_email",
-              "value": "={{ $('Normalize Lead Input').first().json.body?.email || $('Normalize Lead Input').first().json.email || '' }}",
+              "value": "={{ ($('Normalize Lead Input').first().json.body?.email || $('Normalize Lead Input').first().json.email || $('Normalize Lead Input').first().json.body?.sender || '').trim() }}",
               "type": "string"
             },
             {
@@ -1220,7 +1220,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "43b3a0a0-2831-4c30-b76d-165a9bffc304",
+  "versionId": "9d308b12-7438-4f29-b0f9-5881a9fc4bcd",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4cafd8ae6c1fdd10bb4949bc0fd3b6d59748491df1f3fd3ba788e2e7ba7d86c9"
