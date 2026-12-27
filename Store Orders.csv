@@ -1,1 +1,2 @@
-﻿order_id,customer_email
+﻿order_id,customer_email,status,eta
+1042,customer@example.com,In transit,2026-12-28
